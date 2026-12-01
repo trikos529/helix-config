@@ -1,0 +1,278 @@
+# Snippets for the cmade snippet server.
+# Bodies use VSCode snippet syntax: $1, ${1:placeholder}, $0 = final cursor.
+# The body text is inserted by Helix itself, so Helix handles the tabstops.
+
+# ---------------------------------------------------------------------------
+# C++
+# ---------------------------------------------------------------------------
+
+[cpp.out]
+description = "std::cout with a newline"
+body = '''std::cout << ${1:value} << "\n";$0'''
+
+[cpp.in]
+description = "std::cin into a variable"
+body = '''std::cin >> ${1:variable};$0'''
+
+[cpp.svec]
+description = "std::vector declaration"
+body = '''std::vector<${1:int}> ${2:values} = {${3}};$0'''
+
+[cpp.while]
+description = "while loop"
+body = '''while (${1:condition}) {
+    ${2}
+}$0'''
+
+[cpp.for]
+description = "for loop"
+body = '''for (${1:int i = 0}; ${2:i < n}; ${3:++i}) {
+    ${4}
+}$0'''
+
+[cpp.dowhile]
+description = "do-while loop"
+body = '''do {
+    ${1}
+} while (${2:condition});$0'''
+
+[cpp.func]
+description = "function definition"
+body = '''${1:void} ${2:function_name}(${3:params}) {
+    ${4}
+}$0'''
+
+[cpp.class]
+description = "class definition"
+body = '''class ${1:Name} {
+public:
+    ${1:Name}() = default;
+    ~${1:Name}() = default;
+
+    ${2}
+private:
+    ${3}
+};$0'''
+
+[cpp.switch]
+description = "switch statement"
+body = '''switch (${1:expression}) {
+    case ${2:value}:
+        ${3}
+        break;
+    default:
+        ${4}
+        break;
+}$0'''
+
+# ---------------------------------------------------------------------------
+# CSS
+# ---------------------------------------------------------------------------
+
+[css.class]
+description = "class selector rule (.class-name)"
+body = '''.${1:class-name} {
+    ${2}
+}$0'''
+
+[css.".class"]
+description = "class selector rule (type the dot first)"
+body = '''${1:class-name} {
+    ${2}
+}$0'''
+
+[css.id]
+description = "id selector rule (#id-name)"
+body = '''#${1:id-name} {
+    ${2}
+}$0'''
+
+[css."#id"]
+description = "id selector rule (type the hash first)"
+body = '''${1:id-name} {
+    ${2}
+}$0'''
+
+[css.element]
+description = "element/tag selector rule"
+body = '''${1:div} {
+    ${2}
+}$0'''
+
+[css.group]
+description = "grouped selector rule"
+body = '''${1:h1},
+${2:h2} {
+    ${3}
+}$0'''
+
+[css.hover]
+description = "pseudo-class (:hover) rule"
+body = '''${1:selector}:hover {
+    ${2}
+}$0'''
+
+[css.typo]
+description = "typography properties"
+body = '''font-family: ${1:system-ui, sans-serif};
+font-size: ${2:1rem};
+font-weight: ${3:400};
+line-height: ${4:1.5};
+letter-spacing: ${5:0};
+color: ${6:#111};$0'''
+
+[css.color]
+description = "colour properties"
+body = '''color: ${1:#111};
+background-color: ${2:#fff};
+border-color: ${3:#ddd};$0'''
+
+[css.grid]
+description = "CSS grid layout"
+body = '''display: grid;
+grid-template-columns: repeat(${1:3}, 1fr);
+grid-auto-rows: ${2:auto};
+gap: ${3:1rem};$0'''
+
+[css.flex]
+description = "flexbox layout"
+body = '''display: flex;
+align-items: ${1:center};
+justify-content: ${2:center};
+gap: ${3:1rem};$0'''
+
+[css.center]
+description = "flex centering shortcut"
+body = '''display: flex;
+align-items: center;
+justify-content: center;$0'''
+
+# ---------------------------------------------------------------------------
+# Steel (Helix plugins; .scm files use the "scheme" language id)
+# ---------------------------------------------------------------------------
+
+[scheme.req]
+description = "require a Helix/Steel module"
+body = '''(require "${1:helix/editor.scm}")$0'''
+
+[scheme.reqb]
+description = "require-builtin a Steel stdlib module"
+body = '''(require-builtin ${1:steel/filesystem})$0'''
+
+[scheme.reqp]
+description = "require a module with a prefix"
+body = '''(require (prefix-in ${1:helix.static.} "${2:helix/static.scm}"))$0'''
+
+[scheme.reqrun]
+description = "require the run-command cog"
+body = '''(require "run-command/run-command.scm")$0'''
+
+[scheme.reqports]
+description = "require the file ports module"
+body = '''(require-builtin steel/ports)$0'''
+
+[scheme.provide]
+description = "export a name from the module"
+body = '''(provide ${1:name})$0'''
+
+[scheme.def]
+description = "define a variable"
+body = '''(define ${1:name} ${2:value})$0'''
+
+[scheme.defn]
+description = "define a function"
+body = '''(define (${1:name} ${2:args})
+  ${3})$0'''
+
+[scheme.lambda]
+description = "anonymous function"
+body = '''(lambda (${1:args}) ${2})$0'''
+
+[scheme.let]
+description = "let bindings"
+body = '''(let ([${1:name} ${2:value}])
+  ${3})$0'''
+
+[scheme.letstar]
+description = "let* bindings (evaluated in order)"
+body = '''(let* ([${1:name} ${2:value}])
+  ${3})$0'''
+
+[scheme.setv]
+description = "set! an existing variable"
+body = '''(set! ${1:name} ${2:value})$0'''
+
+[scheme.if]
+description = "if expression"
+body = '''(if ${1:condition}
+    ${2:then}
+    ${3:else})$0'''
+
+[scheme.when]
+description = "when (no else branch)"
+body = '''(when ${1:condition}
+  ${2})$0'''
+
+[scheme.cond]
+description = "cond with an else branch"
+body = '''(cond
+  [${1:test} ${2:result}]
+  [else ${3:default}])$0'''
+
+[scheme.doc]
+description = "Helix command doc comment"
+body = ''';;@doc
+;; ${1:Describe what the command does}$0'''
+
+[scheme.cmd]
+description = "Helix typed command + provide"
+body = ''';;@doc
+;; ${1:Describe what the command does}
+(define (${2:command-name} . args)
+  ${3})
+
+(provide ${2:command-name})$0'''
+
+[scheme.plugin]
+description = "full Helix Steel plugin skeleton"
+body = '''(require "helix/editor.scm")
+(require "helix/misc.scm")
+(require (prefix-in helix.static. "helix/static.scm"))
+
+(provide ${1:command-name})
+
+;;@doc
+;; ${2:Describe what the command does}
+(define (${1:command-name} . args)
+  ${3})$0'''
+
+[scheme.readf]
+description = "read a whole file into a string"
+body = '''(define in (open-input-file ${1:"file.txt"}))
+(define contents (read-port-to-string in))
+(close-input-port in)
+$0'''
+
+[scheme.writef]
+description = "write a string to a file (overwrite)"
+body = '''(define out (open-output-file ${1:"file.txt"} #:exists 'truncate))
+(write-string ${2:contents} out)
+(close-output-port out)$0'''
+
+[scheme.appendf]
+description = "append a string to a file"
+body = '''(define out (open-output-file ${1:"file.txt"} #:exists 'append))
+(write-string ${2:contents} out)
+(close-output-port out)$0'''
+
+[scheme.run]
+description = "run a shell command and capture stdout"
+body = '''(define result (run-command ${1:"echo hello"}))
+(hash-ref result 'stdout)$0'''
+
+[scheme.runsh]
+description = "run a shell command, report success/error in the status line"
+body = '''(define result (run-command ${1:"echo hello"}))
+(if (hash-ref result 'ok)
+    (set-status! (hash-ref result 'stdout))
+    (set-error! (hash-ref result 'stderr)))$0'''

@@ -1,0 +1,14 @@
+theme = "amberwood"
+
+[editor]
+line-number = "relative"
+end-of-line-diagnostics = "hint"
+[editor.cursor-shape]
+insert ="bar"
+normal ="bar"
+
+[keys.normal]
+C-g = [":new",":insert-output lazygit",":buffer-close!",":redraw"]
+
+[editor.lsp]
+snippets = true

@@ -1,0 +1,294 @@
+i# ~/.config/helix/themes/bordo-charcoal.toml
+
+# ═══════════════════════════════════════════════════════════════════════════
+#  UI — core
+# ═══════════════════════════════════════════════════════════════════════════
+"ui.background"           = { bg = "bg_main" }
+"ui.background.separator" = { fg = "bg_active", bg = "bg_main" }
+"ui.text"                 = { fg = "fg_main" }
+"ui.text.focus"           = { fg = "fg_main", modifiers = ["bold"] }
+"ui.text.inactive"        = { fg = "fg_muted" }
+"ui.text.info"            = { fg = "bordo_bright" }
+"ui.text.directory"       = { fg = "blue" }
+
+# ═══════════════════════════════════════════════════════════════════════════
+#  UI — cursors
+# ═══════════════════════════════════════════════════════════════════════════
+"ui.cursor"                   = { fg = "bg_main", bg = "bordo_bright" }
+"ui.cursor.normal"            = { fg = "bg_main", bg = "bordo_bright" }
+"ui.cursor.insert"            = { fg = "bg_main", bg = "bordo_main" }
+"ui.cursor.select"            = { fg = "bg_main", bg = "yellow" }
+"ui.cursor.match"             = { fg = "bg_main", bg = "green", modifiers = ["bold"] }
+"ui.cursor.primary"           = { fg = "bg_main", bg = "bordo_bright" }
+"ui.cursor.primary.normal"    = { fg = "bg_main", bg = "bordo_bright" }
+"ui.cursor.primary.insert"    = { fg = "bg_main", bg = "bordo_main" }
+"ui.cursor.primary.select"    = { fg = "bg_main", bg = "yellow" }
+
+# ═══════════════════════════════════════════════════════════════════════════
+#  UI — gutters, line numbers, cursorline / cursorcolumn
+# ═══════════════════════════════════════════════════════════════════════════
+"ui.gutter"                   = { fg = "fg_muted", bg = "bg_main" }
+"ui.gutter.selected"          = { fg = "bordo_bright", bg = "bg_surface" }
+
+"ui.linenr"                   = { fg = "fg_muted", bg = "bg_main" }
+"ui.linenr.selected"          = { fg = "bordo_bright", bg = "bg_surface", modifiers = ["bold"] }
+
+"ui.cursorline.primary"       = { bg = "bg_active" }
+"ui.cursorline.secondary"     = { bg = "bg_surface" }
+"ui.cursorcolumn.primary"     = { bg = "bg_active" }
+"ui.cursorcolumn.secondary"   = { bg = "bg_surface" }
+
+# ═══════════════════════════════════════════════════════════════════════════
+#  UI — statusline & bufferline
+# ═══════════════════════════════════════════════════════════════════════════
+"ui.statusline"                     = { fg = "fg_main", bg = "bg_surface" }
+"ui.statusline.inactive"            = { fg = "fg_muted", bg = "bg_main" }
+"ui.statusline.normal"              = { fg = "bg_main", bg = "bordo_main",   modifiers = ["bold"] }
+"ui.statusline.insert"              = { fg = "bg_main", bg = "green",       modifiers = ["bold"] }
+"ui.statusline.select"              = { fg = "bg_main", bg = "yellow",      modifiers = ["bold"] }
+"ui.statusline.separator"           = { fg = "bg_active", bg = "bg_surface" }
+
+"ui.bufferline.background"          = { bg = "bg_surface" }
+"ui.bufferline"                     = { fg = "fg_muted", bg = "bg_surface" }
+"ui.bufferline.active"              = { fg = "bordo_bright", bg = "bg_active", modifiers = ["bold"] }
+
+# ═══════════════════════════════════════════════════════════════════════════
+#  UI — popups, menus, pickers, help
+# ═══════════════════════════════════════════════════════════════════════════
+"ui.popup"            = { fg = "fg_main", bg = "bg_surface" }
+"ui.popup.info"       = { fg = "bordo_bright", bg = "bg_surface" }
+"ui.window"           = { fg = "bg_active", bg = "bg_main" }
+"ui.help"             = { fg = "fg_main", bg = "bg_surface" }
+
+"ui.menu"             = { fg = "fg_main", bg = "bg_surface" }
+"ui.menu.selected"    = { fg = "fg_main", bg = "bg_active", modifiers = ["bold"] }
+"ui.menu.scroll"      = { fg = "bordo_main", bg = "bg_surface" }
+
+"ui.picker.header"              = { fg = "fg_muted", bg = "bg_surface" }
+"ui.picker.header.column"       = { fg = "bordo_bright", bg = "bg_surface", modifiers = ["bold"] }
+"ui.picker.header.column.active" = { fg = "bordo_bright", bg = "bg_active", modifiers = ["bold"] }
+
+"ui.selection"         = { bg = "bg_active" }
+"ui.selection.primary" = { bg = "bg_active" }
+
+"ui.highlight"           = { bg = "bg_active" }
+"ui.highlight.frameline" = { bg = "bordo_deep" }
+
+# ═══════════════════════════════════════════════════════════════════════════
+#  UI — virtual / decorations
+# ═══════════════════════════════════════════════════════════════════════════
+"ui.virtual.ruler"                 = { bg = "bg_surface" }
+"ui.virtual.whitespace"            = { fg = "bg_active" }
+"ui.virtual.indent-guide"          = { fg = "bg_active" }
+"ui.virtual.wrap"                  = { fg = "fg_muted" }
+"ui.virtual.jump-label"            = { fg = "bg_main", bg = "bordo_bright", modifiers = ["bold"] }
+"ui.virtual.inlay-hint"            = { fg = "fg_muted", modifiers = ["italic"] }
+"ui.virtual.inlay-hint.parameter"  = { fg = "fg_muted", modifiers = ["italic"] }
+"ui.virtual.inlay-hint.type"       = { fg = "yellow",   modifiers = ["italic"] }
+
+# ═══════════════════════════════════════════════════════════════════════════
+#  UI — debug
+# ═══════════════════════════════════════════════════════════════════════════
+"ui.debug.breakpoint" = { fg = "bordo_bright", modifiers = ["bold"] }
+"ui.debug.active"     = { bg = "bordo_deep" }
+
+# ═══════════════════════════════════════════════════════════════════════════
+#  Diagnostics — gutter
+# ═══════════════════════════════════════════════════════════════════════════
+"error"   = { fg = "bordo_bright", modifiers = ["bold"] }
+"warning" = { fg = "bordo_main" }
+"info"    = { fg = "blue" }
+"hint"    = { fg = "fg_muted" }
+
+# ═══════════════════════════════════════════════════════════════════════════
+#  Diagnostics — editing area
+# ═══════════════════════════════════════════════════════════════════════════
+"diagnostic"              = { underline = { color = "fg_muted",    style = "curl" } }
+"diagnostic.hint"         = { underline = { color = "fg_muted",    style = "curl" } }
+"diagnostic.info"         = { underline = { color = "blue",        style = "curl" } }
+"diagnostic.warning"      = { underline = { color = "bordo_main",  style = "curl" } }
+"diagnostic.error"        = { underline = { color = "bordo_bright", style = "curl" } }
+"diagnostic.unnecessary"  = { fg = "fg_muted", modifiers = ["dim"] }
+"diagnostic.deprecated"   = { fg = "fg_muted", modifiers = ["crossed_out"] }
+
+# ═══════════════════════════════════════════════════════════════════════════
+#  Snippets
+# ═══════════════════════════════════════════════════════════════════════════
+"tabstop" = { fg = "bg_main", bg = "bordo_bright", modifiers = ["bold"] }
+
+# ═══════════════════════════════════════════════════════════════════════════
+#  Diff / version control
+# ═══════════════════════════════════════════════════════════════════════════
+"diff.plus"         = { fg = "green" }
+"diff.plus.gutter"  = { fg = "green" }
+"diff.minus"        = { fg = "bordo_bright" }
+"diff.minus.gutter" = { fg = "bordo_bright" }
+"diff.delta"        = { fg = "yellow" }
+"diff.delta.gutter" = { fg = "yellow" }
+"diff.delta.moved"  = { fg = "blue" }
+"diff.delta.conflict" = { fg = "bg_main", bg = "bordo_bright", modifiers = ["bold"] }
+
+# ═══════════════════════════════════════════════════════════════════════════
+#  Syntax — comments
+# ═══════════════════════════════════════════════════════════════════════════
+"comment"                         = { fg = "fg_muted", modifiers = ["italic"] }
+"comment.line"                    = { fg = "fg_muted", modifiers = ["italic"] }
+"comment.line.documentation"      = { fg = "fg_muted", modifiers = ["italic"] }
+"comment.block"                   = { fg = "fg_muted", modifiers = ["italic"] }
+"comment.block.documentation"     = { fg = "fg_muted", modifiers = ["italic"] }
+"comment.unused"                  = { fg = "fg_muted", modifiers = ["italic", "dim"] }
+
+# ═══════════════════════════════════════════════════════════════════════════
+#  Syntax — constants
+# ═══════════════════════════════════════════════════════════════════════════
+"constant"                    = { fg = "bordo_bright" }
+"constant.builtin"            = { fg = "bordo_bright", modifiers = ["bold"] }
+"constant.builtin.boolean"    = { fg = "bordo_bright", modifiers = ["bold"] }
+"constant.character"          = { fg = "green" }
+"constant.character.escape"   = { fg = "cyan" }
+"constant.numeric"            = { fg = "bordo_bright" }
+"constant.numeric.integer"    = { fg = "bordo_bright" }
+"constant.numeric.float"      = { fg = "bordo_bright" }
+
+# ═══════════════════════════════════════════════════════════════════════════
+#  Syntax — strings
+# ═══════════════════════════════════════════════════════════════════════════
+"string"                       = { fg = "green" }
+"string.regexp"                = { fg = "cyan" }
+"string.special"               = { fg = "cyan" }
+"string.special.path"          = { fg = "blue" }
+"string.special.url"           = { fg = "blue", modifiers = ["underline"] }
+"string.special.symbol"        = { fg = "magenta" }
+
+# ═══════════════════════════════════════════════════════════════════════════
+#  Syntax — variables
+# ═══════════════════════════════════════════════════════════════════════════
+"variable"                     = { fg = "fg_main" }
+"variable.builtin"             = { fg = "bordo_bright", modifiers = ["italic"] }
+"variable.parameter"           = { fg = "fg_main" }
+"variable.other"               = { fg = "fg_main" }
+"variable.other.member"        = { fg = "fg_main" }
+"variable.other.member.private" = { fg = "fg_muted", modifiers = ["italic"] }
+
+# ═══════════════════════════════════════════════════════════════════════════
+#  Syntax — keywords, operators, special
+# ═══════════════════════════════════════════════════════════════════════════
+"keyword"                          = { fg = "magenta" }
+"keyword.control"                  = { fg = "bordo_main" }
+"keyword.control.conditional"      = { fg = "bordo_main" }
+"keyword.control.repeat"           = { fg = "bordo_main" }
+"keyword.control.import"           = { fg = "magenta" }
+"keyword.control.return"           = { fg = "magenta" }
+"keyword.control.exception"        = { fg = "bordo_main" }
+"keyword.directive"                = { fg = "bordo_main" }
+"keyword.function"                 = { fg = "magenta" }
+"keyword.operator"                 = { fg = "bordo_main" }
+"keyword.storage"                  = { fg = "magenta" }
+"keyword.storage.type"             = { fg = "magenta" }
+"keyword.storage.modifier"         = { fg = "magenta", modifiers = ["italic"] }
+
+"operator"                         = { fg = "bordo_main" }
+
+"special"                          = { fg = "cyan" }
+
+# ═══════════════════════════════════════════════════════════════════════════
+#  Syntax — functions
+# ═══════════════════════════════════════════════════════════════════════════
+"function"                         = { fg = "blue" }
+"function.builtin"                 = { fg = "blue", modifiers = ["bold"] }
+"function.method"                  = { fg = "blue" }
+"function.method.private"          = { fg = "blue", modifiers = ["italic"] }
+"function.macro"                   = { fg = "magenta" }
+"function.special"                 = { fg = "cyan" }
+
+# ═══════════════════════════════════════════════════════════════════════════
+#  Syntax — types, constructors, attributes, namespace
+# ═══════════════════════════════════════════════════════════════════════════
+"type"                     = { fg = "yellow" }
+"type.builtin"             = { fg = "yellow", modifiers = ["bold"] }
+"type.enum"                = { fg = "yellow" }
+"type.enum.variant"        = { fg = "yellow" }
+"type.parameter"           = { fg = "yellow" }
+
+"constructor"              = { fg = "bordo_bright" }
+
+"attribute"                = { fg = "yellow" }
+"namespace"                = { fg = "cyan" }
+"label"                    = { fg = "blue" }
+
+# ═══════════════════════════════════════════════════════════════════════════
+#  Syntax — tags & punctuation
+# ═══════════════════════════════════════════════════════════════════════════
+"tag"                      = { fg = "bordo_main" }
+"tag.builtin"              = { fg = "bordo_main", modifiers = ["bold"] }
+
+"punctuation"              = { fg = "fg_main" }
+"punctuation.delimiter"    = { fg = "fg_main" }
+"punctuation.bracket"      = { fg = "fg_main" }
+"punctuation.special"      = { fg = "cyan" }
+
+# ═══════════════════════════════════════════════════════════════════════════
+#  Markup — editing area (Markdown, AsciiDoc, …)
+# ═══════════════════════════════════════════════════════════════════════════
+"markup.heading"                   = { fg = "bordo_bright", modifiers = ["bold"] }
+"markup.heading.marker"            = { fg = "bordo_main" }
+"markup.heading.1"                 = { fg = "bordo_bright", modifiers = ["bold"] }
+"markup.heading.2"                 = { fg = "bordo_bright", modifiers = ["bold"] }
+"markup.heading.3"                 = { fg = "bordo_main",  modifiers = ["bold"] }
+"markup.heading.4"                 = { fg = "bordo_main",  modifiers = ["bold"] }
+"markup.heading.5"                 = { fg = "bordo_main" }
+"markup.heading.6"                 = { fg = "bordo_main" }
+
+"markup.list"                      = { fg = "bordo_main" }
+"markup.list.unnumbered"           = { fg = "bordo_main" }
+"markup.list.numbered"             = { fg = "bordo_main" }
+"markup.list.checked"              = { fg = "green" }
+"markup.list.unchecked"            = { fg = "fg_muted" }
+
+"markup.bold"                      = { fg = "fg_main", modifiers = ["bold"] }
+"markup.italic"                    = { fg = "fg_main", modifiers = ["italic"] }
+"markup.strikethrough"             = { fg = "fg_muted", modifiers = ["crossed_out"] }
+
+"markup.link"                      = { fg = "blue", modifiers = ["underline"] }
+"markup.link.url"                  = { fg = "blue", modifiers = ["underline"] }
+"markup.link.label"                = { fg = "cyan" }
+"markup.link.text"                 = { fg = "fg_main" }
+
+"markup.quote"                     = { fg = "fg_muted", modifiers = ["italic"] }
+
+"markup.raw"                       = { fg = "green" }
+"markup.raw.inline"                = { fg = "green" }
+"markup.raw.block"                 = { fg = "green" }
+
+# ═══════════════════════════════════════════════════════════════════════════
+#  Markup — inside completion / hover popups
+# ═══════════════════════════════════════════════════════════════════════════
+"markup.normal.completion"         = { fg = "fg_main" }
+"markup.normal.hover"              = { fg = "fg_main" }
+
+"markup.heading.completion"        = { fg = "bordo_bright", modifiers = ["bold"] }
+"markup.heading.hover"             = { fg = "bordo_bright", modifiers = ["bold"] }
+
+"markup.raw.inline.completion"     = { fg = "green" }
+"markup.raw.inline.hover"          = { fg = "green" }
+
+# ═══════════════════════════════════════════════════════════════════════════
+#  Palette — MUST be defined last (it swallows every key after its header)
+# ═══════════════════════════════════════════════════════════════════════════
+[palette]
+bg_main      = "#121316"
+bg_surface   = "#1a1c23"
+bg_active    = "#282b36"
+
+fg_main      = "#e1e2e6"
+fg_muted     = "#8c92a4"
+
+bordo_deep   = "#5c1d28"
+bordo_main   = "#8b1e2d"
+bordo_bright = "#b82e42"
+
+green        = "#5d8a66"
+yellow       = "#c98a58"
+blue         = "#4b6890"
+magenta      = "#7b3859"
+cyan         = "#4a838a"
