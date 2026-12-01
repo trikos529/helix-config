@@ -42,8 +42,10 @@ ln -sf "$CMAKEP_DIR/cmakep.scm"      "$HELIX_DIR/cmakep.scm"
 ln -sf "$CMAKEP_DIR/cmakep-core.scm" "$HELIX_DIR/cmakep-core.scm"
 
 # languages.toml points at the snippet server with an absolute path. Rewrite it
-# for the machine we are installing on.
-sed -i "s|/home/thanasis|$HOME|g" "$HELIX_DIR/languages.toml"
+# for the machine we are installing on (portable sed: works with GNU and BSD).
+tmp="$(mktemp)"
+sed "s|/home/thanasis|$HOME|g" "$HELIX_DIR/languages.toml" > "$tmp"
+mv "$tmp" "$HELIX_DIR/languages.toml"
 
 echo "Installed Helix config to $HELIX_DIR"
 echo "Installed Steel extensions to $CMAKEP_DIR"
