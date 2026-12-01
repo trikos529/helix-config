@@ -69,8 +69,8 @@ directory instead.
 The plugin lives here and is linked into the Helix config:
 
 ```text
-~/.config/helix/cmakep.scm       -> ~/.config/cmade/cmakep.scm
-~/.config/helix/cmakep-core.scm  -> ~/.config/cmade/cmakep-core.scm
+~/.config/helix/cmakep.scm       -> ~/.config/cmakep/cmakep.scm
+~/.config/helix/cmakep-core.scm  -> ~/.config/cmakep/cmakep-core.scm
 ```
 
 `~/.config/helix/helix.scm` loads it with:
@@ -89,7 +89,7 @@ Restart Helix (or run `:config-reload`) after changing the plugin.
   Helix with the `steel` CLI:
 
   ```sh
-  steel -e '(require "/home/thanasis/.config/cmade/cmakep-core.scm")'
+  steel ~/.config/cmakep/cmakep-core.scm
   ```
 
 # Snippets
@@ -107,22 +107,22 @@ completion items. Helix does the insertion and tabstop handling.
 `~/.config/helix/languages.toml` registers it:
 
 ```toml
-[language-server.cmade-snippets]
+[language-server.cmakep-snippets]
 command = "python3"
-args = ["/home/thanasis/.config/cmade/snippets/snippet_server.py"]
+args = ["/home/thanasis/.config/cmakep/snippets/snippet_server.py"]
 
 [[language]]
 name = "cpp"
-language-servers = ["clangd", "cmade-snippets"]
+language-servers = ["clangd", "cmakep-snippets"]
 
 [[language]]
 name = "css"
-language-servers = ["cmade-snippets"]
+language-servers = ["cmakep-snippets"]
 
 # Steel plugins are .scm files, which Helix treats as "scheme".
 [[language]]
 name = "scheme"
-language-servers = ["cmade-snippets"]
+language-servers = ["cmakep-snippets"]
 ```
 
 ## Usage

@@ -17,7 +17,7 @@ helix/                 -> ~/.config/helix
 └── themes/
     └── custom.toml    a spare theme (not enabled)
 
-cmade/                 -> ~/.config/cmade
+cmakep/                -> ~/.config/cmakep
 ├── cmakep.scm         :cmakep <name> <executable|library>
 ├── cmakep-core.scm    pure-Steel project scaffolding logic
 ├── README.md          cmakep documentation
@@ -27,7 +27,7 @@ cmade/                 -> ~/.config/cmade
 ```
 
 `helix.scm` requires `cmakep.scm`, so `install.sh` symlinks the plugin from
-`~/.config/cmade` into `~/.config/helix`.
+`~/.config/cmakep` into `~/.config/helix`.
 
 ## Install
 
@@ -44,9 +44,26 @@ current user.
 ## Requirements
 
 - Helix with Steel support (`helix-steel-git`), so `.scm` plugins load.
-- `python3` (the snippet server only uses the standard library).
+- `python3` 3.11 or newer (the snippet server uses `tomllib`).
 - `clangd` for C++ completions (optional).
 - `lazygit` for the `C-g` keymap (optional).
+
+## Updating
+
+The repo is a snapshot of the live config. After changing files in
+`~/.config/helix` or `~/.config/cmakep`, copy them back and push:
+
+```sh
+cd ~/Projects/helix-config
+cp ~/.config/helix/config.toml ~/.config/helix/languages.toml \
+   ~/.config/helix/init.scm ~/.config/helix/helix.scm helix/
+cp ~/.config/helix/themes/custom.toml helix/themes/
+cp ~/.config/cmakep/cmakep.scm ~/.config/cmakep/cmakep-core.scm \
+   ~/.config/cmakep/README.md cmakep/
+cp ~/.config/cmakep/snippets/snippets.toml \
+   ~/.config/cmakep/snippets/snippet_server.py cmakep/snippets/
+git add -A && git commit -m "update" && git push
+```
 
 ## Keymaps
 
@@ -63,12 +80,12 @@ From Helix:
 ```
 
 Creates a CMake project with `CMakeLists.txt`, `build/`, `src/`, `dep/` and
-`assets/`. See `cmade/README.md` for details.
+`assets/`. See `cmakep/README.md` for details.
 
 ## Snippets
 
 Helix 25.07 only expands snippets with tab stops when they come from an LSP
-server, so `cmade/snippets/snippet_server.py` serves `snippets.toml` as
+server, so `cmakep/snippets/snippet_server.py` serves `snippets.toml` as
 completion items and Helix does the insertion.
 
 Type a trigger in insert mode, select it with `Ctrl-n`, press `Enter`, then

@@ -35,7 +35,7 @@ def load_snippets() -> dict:
         with open(SNIPPETS_FILE, "rb") as fh:
             return tomllib.load(fh)
     except Exception as exc:  # noqa: BLE001 - report and keep the LSP alive
-        print(f"cmade-snippets: cannot load {SNIPPETS_FILE}: {exc}", file=sys.stderr)
+        print(f"cmakep-snippets: cannot load {SNIPPETS_FILE}: {exc}", file=sys.stderr)
         return {}
 
 
@@ -159,7 +159,7 @@ def main() -> None:
                             "triggerCharacters": [],
                         },
                     },
-                    "serverInfo": {"name": "cmade-snippets", "version": "1.0.0"},
+                    "serverInfo": {"name": "cmakep-snippets", "version": "1.0.0"},
                 },
             )
         elif method == "initialized":

@@ -1,4 +1,4 @@
-# Snippets for the cmade snippet server.
+# Snippets for the cmakep snippet server.
 # Bodies use VSCode snippet syntax: $1, ${1:placeholder}, $0 = final cursor.
 # The body text is inserted by Helix itself, so Helix handles the tabstops.
 
