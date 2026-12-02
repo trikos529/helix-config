@@ -25,6 +25,8 @@ cmade/                 -> ~/.config/cmade
 snippets/              -> ~/.config/snippets
 ├── snippets.toml      C++, CSS, Python (Blender) and Steel snippets
 ├── snippet_server.py  stdlib-only LSP that serves the snippets
+├── snippets.html      raylib-style quick reference card
+├── render_snippets.py regenerates snippets.html from snippets.toml
 └── README.md          snippet plugin documentation
 ```
 
@@ -68,7 +70,9 @@ cp ~/.config/cmade/cmade.scm ~/.config/cmade/cmade-core.scm \
    ~/.config/cmade/README.md cmade/
 cp ~/.config/snippets/snippets.toml \
    ~/.config/snippets/snippet_server.py \
+   ~/.config/snippets/render_snippets.py \
    ~/.config/snippets/README.md snippets/
+python3 snippets/render_snippets.py
 git add -A && git commit -m "update" && git push
 ```
 
@@ -97,6 +101,10 @@ items and Helix does the insertion.
 
 Type a trigger in insert mode, select it with `Ctrl-n`, press `Enter`, then
 jump through the placeholders with `Tab`.
+
+Open `snippets/snippets.html` in a browser for a filterable quick reference
+card: every trigger, its description and the text it inserts, with the
+placeholders highlighted by tab-stop number.
 
 ```text
 C++     out  in  svec  while  for  dowhile  func  class  switch

@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta name="viewport" content="width=device-width">
+<title>helix snippets - quick reference card</title>
+<meta name="description" content="Quick reference card for my Helix snippets: triggers, descriptions and the text each one inserts.">
+<style>
+:root { --content-width: 920px; --accent: #888888; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+    margin: 0;
+    background: #f5f5f5;
+    color: #111;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 13px;
+    line-height: 24px;
+}
+a { color: #111; text-decoration: none; }
+a:hover { color: #666; }
+#wrap { max-width: var(--content-width); margin: 0 auto; padding: 0 16px 40px; }
+
+#header {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    margin-bottom: 22px;
+    padding: 22px 0 16px;
+    border-bottom: 2px solid #8c8c8c;
+}
+#logo {
+    flex: 0 0 112px;
+    width: 112px;
+    height: 112px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 6px solid #b38e00;
+    background: #ffcb00;
+    color: #111;
+    font-weight: bold;
+    line-height: 1;
+    transition: border-color .15s, transform .15s;
+}
+#logo span { font-size: 27px; }
+#logo small { margin-top: 9px; font-size: 11px; letter-spacing: 2px; }
+#logo:hover { border-color: #111; color: #111; transform: translateY(-2px); }
+.header-text { min-width: 0; }
+#title { margin: 0 0 8px; font-size: 15px; font-weight: bold; line-height: 1.5; }
+#plinks, #version { margin: 0; font-size: 12px; line-height: 1.9; color: #5c5a5a; }
+#plinks a, #version a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+#plinks a:hover, #version a:hover { color: #000; }
+
+#tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 18px;
+    margin-bottom: 8px;
+}
+#filter {
+    flex: 1 1 280px;
+    min-width: 220px;
+    padding: 7px 10px;
+    border: 2px solid #8c8c8c;
+    background: #fff;
+    color: #111;
+    font: inherit;
+    outline: none;
+}
+#filter:focus { border-color: #111; }
+.jump { margin: 0; font-size: 12px; }
+.jump a { color: #5c5a5a; text-decoration: underline; text-underline-offset: 2px; }
+.jump a:hover { color: #000; }
+
+.hint { margin: 6px 0 22px; max-width: 82ch; font-size: 12px; color: #5c5a5a; }
+.hint kbd {
+    padding: 0 4px;
+    border: 1px solid #999;
+    border-bottom-width: 2px;
+    background: #fff;
+    color: #111;
+    font-family: inherit;
+    font-size: 11px;
+}
+.hint .stop { border-color: #8c8c8c; color: #5c5a5a; }
+
+.module { margin: 0 0 26px; }
+.module-title {
+    margin: 0 0 6px;
+    font-size: 13px;
+    font-weight: bold;
+    color: var(--title);
+}
+.module-title a { color: inherit; }
+.module-title a:hover { color: #000; }
+.count { margin-left: 10px; font-size: 11px; font-weight: normal; color: #8b8b8b; }
+.module-box {
+    border: 10px solid var(--accent);
+    background: var(--tint);
+    padding: 4px 14px 12px;
+}
+.module.core    { --accent: #888888; --tint: #dbdbe1; --title: #5c5a5a; }
+.module.shapes  { --accent: #e66666; --tint: #e9d0d6; --title: #c55757; }
+.module.textures{ --accent: #75a06d; --tint: #c3e4bf; --title: #60815a; }
+.module.audio   { --accent: #d3b157; --tint: #e5d7ae; --title: #8c7539; }
+.module.models  { --accent: #5d9cbd; --tint: #b9d6e8; --title: #417794; }
+
+.snippet { padding: 10px 0; }
+.snippet + .snippet { border-top: 1px dashed rgba(0, 0, 0, .22); }
+.snippet-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 3px 10px;
+    margin-bottom: 5px;
+}
+.trigger {
+    padding: 1px 8px;
+    border: 2px solid rgba(0, 0, 0, .18);
+    background: var(--accent);
+    color: #fff;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: bold;
+    line-height: 18px;
+    text-shadow: 1px 1px 0 rgba(0, 0, 0, .25);
+}
+.desc { font-size: 12px; color: #444; }
+.body {
+    margin: 0;
+    padding: 6px 8px;
+    border-left: 3px solid var(--accent);
+    background: rgba(255, 255, 255, .4);
+    color: #111;
+    font-family: inherit;
+    font-size: 12.5px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.ph {
+    padding: 0 2px;
+    border: 1px solid rgba(0, 0, 0, .14);
+    border-bottom: 2px solid var(--accent);
+    background: #fff;
+    color: #111;
+}
+.ph::before {
+    content: attr(data-n);
+    margin-right: 2px;
+    vertical-align: super;
+    font-size: 8px;
+    font-weight: bold;
+    color: var(--accent);
+}
+.ph.empty { display: inline-block; min-width: 1.5em; height: 1em; }
+.stop {
+    padding: 0 2px;
+    border: 1px dashed var(--accent);
+    color: var(--accent);
+    font-size: 10px;
+    font-weight: bold;
+    vertical-align: 1px;
+}
+
+#copyright {
+    margin-top: 30px;
+    padding-top: 10px;
+    border-top: 1px solid #c8c8c8;
+    color: #8b8b8b;
+    font-size: 11px;
+}
+#copyright p { margin: 2px 0; }
+#copyright a { color: #828282; text-decoration: underline; }
+#copyright a:hover { color: #000; }
+
+/* raylib cheatsheet dark mode: the tinted code boxes stay light */
+.darkmode { background: #1e1e1e; color: #e1e1e1; }
+.darkmode a { color: #e1e1e1; }
+.darkmode #header { border-color: #4a4a4a; }
+.darkmode #plinks, .darkmode #version { color: #bdbdbd; }
+.darkmode #plinks a:hover, .darkmode #version a:hover { color: #fff; }
+.darkmode .jump a { color: #bdbdbd; }
+.darkmode .jump a:hover { color: #fff; }
+.darkmode .hint { color: #bdbdbd; }
+.darkmode .hint kbd { background: #333; border-color: #777; color: #e1e1e1; }
+.darkmode .hint .stop { border-color: #9a9a9a; color: #bdbdbd; }
+.darkmode .module-title { color: #e1e1e1; }
+.darkmode .module-title a:hover { color: #fff; }
+.darkmode .count { color: #9a9a9a; }
+.darkmode #filter {
+    border-color: #555;
+    background: #2a2a2a;
+    color: #e1e1e1;
+}
+.darkmode #filter:focus { border-color: #e1e1e1; }
+.darkmode #copyright { border-color: #3a3a3a; color: #8b8b8b; }
+.darkmode #copyright a { color: #9a9a9a; }
+.darkmode #copyright a:hover { color: #fff; }
+
+@media (max-width: 640px) {
+    #header { flex-direction: column; gap: 14px; }
+    #logo { width: 88px; height: 88px; flex-basis: 88px; }
+    #logo span { font-size: 22px; }
+    .module-box { border-width: 6px; padding: 2px 9px 10px; }
+    .body { font-size: 11.5px; }
+}
+</style>
+</head>
+<body id="top">
+<div id="wrap">
+<div id="header">
+  <a id="logo" href="#top" aria-label="helix snippets"><span>&lt;/&gt;</span><small>helix</small></a>
+  <div class="header-text">
+    <p id="title">A simple and easy-to-use snippet reference for Helix</p>
+    <p id="plinks">[<a href="snippets.toml">snippets.toml</a>][<a href="snippet_server.py">snippet_server.py</a>][<a href="https://github.com/trikos529/helix-config">github.com/trikos529/helix-config</a>]</p>
+    <p id="version">quick reference card &mdash; 79 snippets in 5 modules [<a href="#" id="darkmode">dark mode</a>]</p>
+  </div>
+</div>
+
+<div id="tools">
+  <input id="filter" type="search" placeholder="filter snippets (trigger, description, body)" aria-label="Filter snippets">
+  <p class="jump">[<a href="#cpp">cpp</a>][<a href="#css">css</a>][<a href="#python">python</a>][<a href="#blender">blender</a>][<a href="#steel">steel</a>]</p>
+</div>
+<p class="hint">Type a trigger in insert mode, pick it from the completion popup with <kbd>Ctrl-n</kbd> and press <kbd>Enter</kbd>. Placeholders show the default text and their tab-stop number; jump through them with <kbd>Tab</kbd>. <span class="stop">$0</span> marks the final cursor.</p>
+
+<section class="module core" id="cpp">
+  <p class="module-title">module: cpp <a href="#cpp" title="link to this module">&rarr;</a><span class="count">9 snippets</span></p>
+  <div class="module-box">
+<article class="snippet" data-search="out std::cout with a newline std::cout &lt;&lt; ${1:value} &lt;&lt; &quot;\n&quot;;$0 std::cout &lt;&lt; value &lt;&lt; &quot;\n&quot;;">
+  <div class="snippet-head"><code class="trigger">out</code><span class="desc">std::cout with a newline</span></div>
+  <pre class="body"><code>std::cout &lt;&lt; <span class="ph" data-n="1" title="${1:value}">value</span> &lt;&lt; &quot;\n&quot;;<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="in std::cin into a variable std::cin &gt;&gt; ${1:variable};$0 std::cin &gt;&gt; variable;">
+  <div class="snippet-head"><code class="trigger">in</code><span class="desc">std::cin into a variable</span></div>
+  <pre class="body"><code>std::cin &gt;&gt; <span class="ph" data-n="1" title="${1:variable}">variable</span>;<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="svec std::vector declaration std::vector&lt;${1:int}&gt; ${2:values} = {${3}};$0 std::vector&lt;int&gt; values = {};">
+  <div class="snippet-head"><code class="trigger">svec</code><span class="desc">std::vector declaration</span></div>
+  <pre class="body"><code>std::vector&lt;<span class="ph" data-n="1" title="${1:int}">int</span>&gt; <span class="ph" data-n="2" title="${2:values}">values</span> = {<span class="ph empty" data-n="3" title="Tab stop $3"></span>};<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="while while loop while (${1:condition}) { ${2} }$0 while (condition) { }">
+  <div class="snippet-head"><code class="trigger">while</code><span class="desc">while loop</span></div>
+  <pre class="body"><code>while (<span class="ph" data-n="1" title="${1:condition}">condition</span>) {
+    <span class="ph empty" data-n="2" title="Tab stop $2"></span>
+}<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="for for loop for (${1:int i = 0}; ${2:i &lt; n}; ${3:++i}) { ${4} }$0 for (int i = 0; i &lt; n; ++i) { }">
+  <div class="snippet-head"><code class="trigger">for</code><span class="desc">for loop</span></div>
+  <pre class="body"><code>for (<span class="ph" data-n="1" title="${1:int i = 0}">int i = 0</span>; <span class="ph" data-n="2" title="${2:i &lt; n}">i &lt; n</span>; <span class="ph" data-n="3" title="${3:++i}">++i</span>) {
+    <span class="ph empty" data-n="4" title="Tab stop $4"></span>
+}<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="dowhile do-while loop do { ${1} } while (${2:condition});$0 do { } while (condition);">
+  <div class="snippet-head"><code class="trigger">dowhile</code><span class="desc">do-while loop</span></div>
+  <pre class="body"><code>do {
+    <span class="ph empty" data-n="1" title="Tab stop $1"></span>
+} while (<span class="ph" data-n="2" title="${2:condition}">condition</span>);<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="func function definition ${1:void} ${2:function_name}(${3:params}) { ${4} }$0 void function_name(params) { }">
+  <div class="snippet-head"><code class="trigger">func</code><span class="desc">function definition</span></div>
+  <pre class="body"><code><span class="ph" data-n="1" title="${1:void}">void</span> <span class="ph" data-n="2" title="${2:function_name}">function_name</span>(<span class="ph" data-n="3" title="${3:params}">params</span>) {
+    <span class="ph empty" data-n="4" title="Tab stop $4"></span>
+}<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="class class definition class ${1:name} { public: ${1:name}() = default; ~${1:name}() = default; ${2} private: ${3} };$0 class name { public: name() = default; ~name() = default; private: };">
+  <div class="snippet-head"><code class="trigger">class</code><span class="desc">class definition</span></div>
+  <pre class="body"><code>class <span class="ph" data-n="1" title="${1:Name}">Name</span> {
+public:
+    <span class="ph" data-n="1" title="${1:Name}">Name</span>() = default;
+    ~<span class="ph" data-n="1" title="${1:Name}">Name</span>() = default;
+
+    <span class="ph empty" data-n="2" title="Tab stop $2"></span>
+private:
+    <span class="ph empty" data-n="3" title="Tab stop $3"></span>
+};<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="switch switch statement switch (${1:expression}) { case ${2:value}: ${3} break; default: ${4} break; }$0 switch (expression) { case value: break; default: break; }">
+  <div class="snippet-head"><code class="trigger">switch</code><span class="desc">switch statement</span></div>
+  <pre class="body"><code>switch (<span class="ph" data-n="1" title="${1:expression}">expression</span>) {
+    case <span class="ph" data-n="2" title="${2:value}">value</span>:
+        <span class="ph empty" data-n="3" title="Tab stop $3"></span>
+        break;
+    default:
+        <span class="ph empty" data-n="4" title="Tab stop $4"></span>
+        break;
+}<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article></div>
+</section>
+<section class="module shapes" id="css">
+  <p class="module-title">module: css <a href="#css" title="link to this module">&rarr;</a><span class="count">12 snippets</span></p>
+  <div class="module-box">
+<article class="snippet" data-search="class class selector rule (.class-name) .${1:class-name} { ${2} }$0 .class-name { }">
+  <div class="snippet-head"><code class="trigger">class</code><span class="desc">class selector rule (.class-name)</span></div>
+  <pre class="body"><code>.<span class="ph" data-n="1" title="${1:class-name}">class-name</span> {
+    <span class="ph empty" data-n="2" title="Tab stop $2"></span>
+}<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search=".class class selector rule (type the dot first) ${1:class-name} { ${2} }$0 class-name { }">
+  <div class="snippet-head"><code class="trigger">.class</code><span class="desc">class selector rule (type the dot first)</span></div>
+  <pre class="body"><code><span class="ph" data-n="1" title="${1:class-name}">class-name</span> {
+    <span class="ph empty" data-n="2" title="Tab stop $2"></span>
+}<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="id id selector rule (#id-name) #${1:id-name} { ${2} }$0 #id-name { }">
+  <div class="snippet-head"><code class="trigger">id</code><span class="desc">id selector rule (#id-name)</span></div>
+  <pre class="body"><code>#<span class="ph" data-n="1" title="${1:id-name}">id-name</span> {
+    <span class="ph empty" data-n="2" title="Tab stop $2"></span>
+}<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="#id id selector rule (type the hash first) ${1:id-name} { ${2} }$0 id-name { }">
+  <div class="snippet-head"><code class="trigger">#id</code><span class="desc">id selector rule (type the hash first)</span></div>
+  <pre class="body"><code><span class="ph" data-n="1" title="${1:id-name}">id-name</span> {
+    <span class="ph empty" data-n="2" title="Tab stop $2"></span>
+}<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="element element/tag selector rule ${1:div} { ${2} }$0 div { }">
+  <div class="snippet-head"><code class="trigger">element</code><span class="desc">element/tag selector rule</span></div>
+  <pre class="body"><code><span class="ph" data-n="1" title="${1:div}">div</span> {
+    <span class="ph empty" data-n="2" title="Tab stop $2"></span>
+}<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="group grouped selector rule ${1:h1}, ${2:h2} { ${3} }$0 h1, h2 { }">
+  <div class="snippet-head"><code class="trigger">group</code><span class="desc">grouped selector rule</span></div>
+  <pre class="body"><code><span class="ph" data-n="1" title="${1:h1}">h1</span>,
+<span class="ph" data-n="2" title="${2:h2}">h2</span> {
+    <span class="ph empty" data-n="3" title="Tab stop $3"></span>
+}<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="hover pseudo-class (:hover) rule ${1:selector}:hover { ${2} }$0 selector:hover { }">
+  <div class="snippet-head"><code class="trigger">hover</code><span class="desc">pseudo-class (:hover) rule</span></div>
+  <pre class="body"><code><span class="ph" data-n="1" title="${1:selector}">selector</span>:hover {
+    <span class="ph empty" data-n="2" title="Tab stop $2"></span>
+}<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="typo typography properties font-family: ${1:system-ui, sans-serif}; font-size: ${2:1rem}; font-weight: ${3:400}; line-height: ${4:1.5}; letter-spacing: ${5:0}; color: ${6:#111};$0 font-family: system-ui, sans-serif; font-size: 1rem; font-weight: 400; line-height: 1.5; letter-spacing: 0; color: #111;">
+  <div class="snippet-head"><code class="trigger">typo</code><span class="desc">typography properties</span></div>
+  <pre class="body"><code>font-family: <span class="ph" data-n="1" title="${1:system-ui, sans-serif}">system-ui, sans-serif</span>;
+font-size: <span class="ph" data-n="2" title="${2:1rem}">1rem</span>;
+font-weight: <span class="ph" data-n="3" title="${3:400}">400</span>;
+line-height: <span class="ph" data-n="4" title="${4:1.5}">1.5</span>;
+letter-spacing: <span class="ph" data-n="5" title="${5:0}">0</span>;
+color: <span class="ph" data-n="6" title="${6:#111}">#111</span>;<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="color colour properties color: ${1:#111}; background-color: ${2:#fff}; border-color: ${3:#ddd};$0 color: #111; background-color: #fff; border-color: #ddd;">
+  <div class="snippet-head"><code class="trigger">color</code><span class="desc">colour properties</span></div>
+  <pre class="body"><code>color: <span class="ph" data-n="1" title="${1:#111}">#111</span>;
+background-color: <span class="ph" data-n="2" title="${2:#fff}">#fff</span>;
+border-color: <span class="ph" data-n="3" title="${3:#ddd}">#ddd</span>;<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="grid css grid layout display: grid; grid-template-columns: repeat(${1:3}, 1fr); grid-auto-rows: ${2:auto}; gap: ${3:1rem};$0 display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: auto; gap: 1rem;">
+  <div class="snippet-head"><code class="trigger">grid</code><span class="desc">CSS grid layout</span></div>
+  <pre class="body"><code>display: grid;
+grid-template-columns: repeat(<span class="ph" data-n="1" title="${1:3}">3</span>, 1fr);
+grid-auto-rows: <span class="ph" data-n="2" title="${2:auto}">auto</span>;
+gap: <span class="ph" data-n="3" title="${3:1rem}">1rem</span>;<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="flex flexbox layout display: flex; align-items: ${1:center}; justify-content: ${2:center}; gap: ${3:1rem};$0 display: flex; align-items: center; justify-content: center; gap: 1rem;">
+  <div class="snippet-head"><code class="trigger">flex</code><span class="desc">flexbox layout</span></div>
+  <pre class="body"><code>display: flex;
+align-items: <span class="ph" data-n="1" title="${1:center}">center</span>;
+justify-content: <span class="ph" data-n="2" title="${2:center}">center</span>;
+gap: <span class="ph" data-n="3" title="${3:1rem}">1rem</span>;<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="center flex centering shortcut display: flex; align-items: center; justify-content: center;$0 display: flex; align-items: center; justify-content: center;">
+  <div class="snippet-head"><code class="trigger">center</code><span class="desc">flex centering shortcut</span></div>
+  <pre class="body"><code>display: flex;
+align-items: center;
+justify-content: center;<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article></div>
+</section>
+<section class="module textures" id="python">
+  <p class="module-title">module: python <a href="#python" title="link to this module">&rarr;</a><span class="count">14 snippets</span></p>
+  <div class="module-box">
+<article class="snippet" data-search="import import a module import ${1:bpy}$0 import bpy">
+  <div class="snippet-head"><code class="trigger">import</code><span class="desc">import a module</span></div>
+  <pre class="body"><code>import <span class="ph" data-n="1" title="${1:bpy}">bpy</span><span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="from from ... import ... from ${1:bpy.props} import ${2:boolproperty, floatproperty}$0 from bpy.props import boolproperty, floatproperty">
+  <div class="snippet-head"><code class="trigger">from</code><span class="desc">from ... import ...</span></div>
+  <pre class="body"><code>from <span class="ph" data-n="1" title="${1:bpy.props}">bpy.props</span> import <span class="ph" data-n="2" title="${2:BoolProperty, FloatProperty}">BoolProperty, FloatProperty</span><span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="bpy import bpy (blender) import bpy$0 import bpy">
+  <div class="snippet-head"><code class="trigger">bpy</code><span class="desc">import bpy (Blender)</span></div>
+  <pre class="body"><code>import bpy<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="bpyprops import the common bpy.props helpers from bpy.props import ( boolproperty, enumproperty, floatproperty, intproperty, stringproperty, )$0 from bpy.props import ( boolproperty, enumproperty, floatproperty, intproperty, stringproperty, )">
+  <div class="snippet-head"><code class="trigger">bpyprops</code><span class="desc">import the common bpy.props helpers</span></div>
+  <pre class="body"><code>from bpy.props import (
+    BoolProperty,
+    EnumProperty,
+    FloatProperty,
+    IntProperty,
+    StringProperty,
+)<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="switch match/case statement (python 3.10+) match ${1:value}: case ${2:pattern}: ${3} case _: ${4}$0 match value: case pattern: case _:">
+  <div class="snippet-head"><code class="trigger">switch</code><span class="desc">match/case statement (Python 3.10+)</span></div>
+  <pre class="body"><code>match <span class="ph" data-n="1" title="${1:value}">value</span>:
+    case <span class="ph" data-n="2" title="${2:pattern}">pattern</span>:
+        <span class="ph empty" data-n="3" title="Tab stop $3"></span>
+    case _:
+        <span class="ph empty" data-n="4" title="Tab stop $4"></span><span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="if if statement if ${1:condition}: ${2}$0 if condition:">
+  <div class="snippet-head"><code class="trigger">if</code><span class="desc">if statement</span></div>
+  <pre class="body"><code>if <span class="ph" data-n="1" title="${1:condition}">condition</span>:
+    <span class="ph empty" data-n="2" title="Tab stop $2"></span><span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="for for loop for ${1:item} in ${2:items}: ${3}$0 for item in items:">
+  <div class="snippet-head"><code class="trigger">for</code><span class="desc">for loop</span></div>
+  <pre class="body"><code>for <span class="ph" data-n="1" title="${1:item}">item</span> in <span class="ph" data-n="2" title="${2:items}">items</span>:
+    <span class="ph empty" data-n="3" title="Tab stop $3"></span><span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="while while loop while ${1:condition}: ${2}$0 while condition:">
+  <div class="snippet-head"><code class="trigger">while</code><span class="desc">while loop</span></div>
+  <pre class="body"><code>while <span class="ph" data-n="1" title="${1:condition}">condition</span>:
+    <span class="ph empty" data-n="2" title="Tab stop $2"></span><span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="try try/except/finally try: ${1} except ${2:exception} as exc: ${3} finally: ${4}$0 try: except exception as exc: finally:">
+  <div class="snippet-head"><code class="trigger">try</code><span class="desc">try/except/finally</span></div>
+  <pre class="body"><code>try:
+    <span class="ph empty" data-n="1" title="Tab stop $1"></span>
+except <span class="ph" data-n="2" title="${2:Exception}">Exception</span> as exc:
+    <span class="ph empty" data-n="3" title="Tab stop $3"></span>
+finally:
+    <span class="ph empty" data-n="4" title="Tab stop $4"></span><span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="with with statement with ${1:expression} as ${2:value}: ${3}$0 with expression as value:">
+  <div class="snippet-head"><code class="trigger">with</code><span class="desc">with statement</span></div>
+  <pre class="body"><code>with <span class="ph" data-n="1" title="${1:expression}">expression</span> as <span class="ph" data-n="2" title="${2:value}">value</span>:
+    <span class="ph empty" data-n="3" title="Tab stop $3"></span><span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="def function definition def ${1:function_name}(${2:args}): &quot;&quot;&quot;${3:docstring.}&quot;&quot;&quot; ${4}$0 def function_name(args): &quot;&quot;&quot;docstring.&quot;&quot;&quot;">
+  <div class="snippet-head"><code class="trigger">def</code><span class="desc">function definition</span></div>
+  <pre class="body"><code>def <span class="ph" data-n="1" title="${1:function_name}">function_name</span>(<span class="ph" data-n="2" title="${2:args}">args</span>):
+    &quot;&quot;&quot;<span class="ph" data-n="3" title="${3:Docstring.}">Docstring.</span>&quot;&quot;&quot;
+    <span class="ph empty" data-n="4" title="Tab stop $4"></span><span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="class class definition class ${1:name}: &quot;&quot;&quot;${2:docstring.}&quot;&quot;&quot; def __init__(self, ${3:args}): ${4}$0 class name: &quot;&quot;&quot;docstring.&quot;&quot;&quot; def __init__(self, args):">
+  <div class="snippet-head"><code class="trigger">class</code><span class="desc">class definition</span></div>
+  <pre class="body"><code>class <span class="ph" data-n="1" title="${1:Name}">Name</span>:
+    &quot;&quot;&quot;<span class="ph" data-n="2" title="${2:Docstring.}">Docstring.</span>&quot;&quot;&quot;
+
+    def __init__(self, <span class="ph" data-n="3" title="${3:args}">args</span>):
+        <span class="ph empty" data-n="4" title="Tab stop $4"></span><span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="lambda lambda expression lambda ${1:args}: ${2:expression}$0 lambda args: expression">
+  <div class="snippet-head"><code class="trigger">lambda</code><span class="desc">lambda expression</span></div>
+  <pre class="body"><code>lambda <span class="ph" data-n="1" title="${1:args}">args</span>: <span class="ph" data-n="2" title="${2:expression}">expression</span><span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="main script entry point if __name__ == &quot;__main__&quot;: ${1:main()}$0 if __name__ == &quot;__main__&quot;: main()">
+  <div class="snippet-head"><code class="trigger">main</code><span class="desc">script entry point</span></div>
+  <pre class="body"><code>if __name__ == &quot;__main__&quot;:
+    <span class="ph" data-n="1" title="${1:main()}">main()</span><span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article></div>
+</section>
+<section class="module audio" id="blender">
+  <p class="module-title">module: blender addon <a href="#blender" title="link to this module">&rarr;</a><span class="count">21 snippets</span></p>
+  <div class="module-box">
+<article class="snippet" data-search="addon full blender addon skeleton (bl_info + register) bl_info = { &quot;name&quot;: &quot;${1:my addon}&quot;, &quot;author&quot;: &quot;${2:your name}&quot;, &quot;version&quot;: (${3:1}, ${4:0}, ${5:0}), &quot;blender&quot;: (${6:4}, ${7:2}, ${8:0}), &quot;location&quot;: &quot;${9:view3d &gt; sidebar &gt; my tab}&quot;, &quot;description&quot;: &quot;${10:what the addon does}&quot;, &quot;category&quot;: &quot;${11:object}&quot;, } import bpy ${12} def register(): ${13} def unregister(): ${14} if __name__ == &quot;__main__&quot;: register() $0 bl_info = { &quot;name&quot;: &quot;my addon&quot;, &quot;author&quot;: &quot;your name&quot;, &quot;version&quot;: (1, 0, 0), &quot;blender&quot;: (4, 2, 0), &quot;location&quot;: &quot;view3d &gt; sidebar &gt; my tab&quot;, &quot;description&quot;: &quot;what the addon does&quot;, &quot;category&quot;: &quot;object&quot;, } import bpy def register(): def unregister(): if __name__ == &quot;__main__&quot;: register()">
+  <div class="snippet-head"><code class="trigger">addon</code><span class="desc">full Blender addon skeleton (bl_info + register)</span></div>
+  <pre class="body"><code>bl_info = {
+    &quot;name&quot;: &quot;<span class="ph" data-n="1" title="${1:My Addon}">My Addon</span>&quot;,
+    &quot;author&quot;: &quot;<span class="ph" data-n="2" title="${2:Your Name}">Your Name</span>&quot;,
+    &quot;version&quot;: (<span class="ph" data-n="3" title="${3:1}">1</span>, <span class="ph" data-n="4" title="${4:0}">0</span>, <span class="ph" data-n="5" title="${5:0}">0</span>),
+    &quot;blender&quot;: (<span class="ph" data-n="6" title="${6:4}">4</span>, <span class="ph" data-n="7" title="${7:2}">2</span>, <span class="ph" data-n="8" title="${8:0}">0</span>),
+    &quot;location&quot;: &quot;<span class="ph" data-n="9" title="${9:View3D &gt; Sidebar &gt; My Tab}">View3D &gt; Sidebar &gt; My Tab</span>&quot;,
+    &quot;description&quot;: &quot;<span class="ph" data-n="10" title="${10:What the addon does}">What the addon does</span>&quot;,
+    &quot;category&quot;: &quot;<span class="ph" data-n="11" title="${11:Object}">Object</span>&quot;,
+}
+
+import bpy
+
+<span class="ph empty" data-n="12" title="Tab stop $12"></span>
+
+
+def register():
+    <span class="ph empty" data-n="13" title="Tab stop $13"></span>
+
+
+def unregister():
+    <span class="ph empty" data-n="14" title="Tab stop $14"></span>
+
+
+if __name__ == &quot;__main__&quot;:
+    register()
+<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="op blender operator class class ${1:object_ot_my_operator}(bpy.types.operator): &quot;&quot;&quot;${2:tooltip for the operator.}&quot;&quot;&quot; bl_idname = &quot;${3:object.my_operator}&quot; bl_label = &quot;${4:my operator}&quot; bl_options = {&quot;register&quot;, &quot;undo&quot;} def execute(self, context): ${5} return {&quot;finished&quot;} $0 class object_ot_my_operator(bpy.types.operator): &quot;&quot;&quot;tooltip for the operator.&quot;&quot;&quot; bl_idname = &quot;object.my_operator&quot; bl_label = &quot;my operator&quot; bl_options = {&quot;register&quot;, &quot;undo&quot;} def execute(self, context): return {&quot;finished&quot;}">
+  <div class="snippet-head"><code class="trigger">op</code><span class="desc">Blender operator class</span></div>
+  <pre class="body"><code>class <span class="ph" data-n="1" title="${1:OBJECT_OT_my_operator}">OBJECT_OT_my_operator</span>(bpy.types.Operator):
+    &quot;&quot;&quot;<span class="ph" data-n="2" title="${2:Tooltip for the operator.}">Tooltip for the operator.</span>&quot;&quot;&quot;
+
+    bl_idname = &quot;<span class="ph" data-n="3" title="${3:object.my_operator}">object.my_operator</span>&quot;
+    bl_label = &quot;<span class="ph" data-n="4" title="${4:My Operator}">My Operator</span>&quot;
+    bl_options = {&quot;REGISTER&quot;, &quot;UNDO&quot;}
+
+    def execute(self, context):
+        <span class="ph empty" data-n="5" title="Tab stop $5"></span>
+        return {&quot;FINISHED&quot;}
+<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="modal blender modal operator class class ${1:object_ot_my_modal}(bpy.types.operator): &quot;&quot;&quot;${2:tooltip for the operator.}&quot;&quot;&quot; bl_idname = &quot;${3:object.my_modal}&quot; bl_label = &quot;${4:my modal operator}&quot; def modal(self, context, event): if event.type in {&quot;esc&quot;, &quot;rightmouse&quot;}: return {&quot;cancelled&quot;} if event.type == &quot;mousemove&quot;: ${5} return {&quot;running_modal&quot;} def invoke(self, context, event): context.window_manager.modal_handler_add(self) return {&quot;running_modal&quot;} $0 class object_ot_my_modal(bpy.types.operator): &quot;&quot;&quot;tooltip for the operator.&quot;&quot;&quot; bl_idname = &quot;object.my_modal&quot; bl_label = &quot;my modal operator&quot; def modal(self, context, event): if event.type in {&quot;esc&quot;, &quot;rightmouse&quot;}: return {&quot;cancelled&quot;} if event.type == &quot;mousemove&quot;: return {&quot;running_modal&quot;} def invoke(self, context, event): context.window_manager.modal_handler_add(self) return {&quot;running_modal&quot;}">
+  <div class="snippet-head"><code class="trigger">modal</code><span class="desc">Blender modal operator class</span></div>
+  <pre class="body"><code>class <span class="ph" data-n="1" title="${1:OBJECT_OT_my_modal}">OBJECT_OT_my_modal</span>(bpy.types.Operator):
+    &quot;&quot;&quot;<span class="ph" data-n="2" title="${2:Tooltip for the operator.}">Tooltip for the operator.</span>&quot;&quot;&quot;
+
+    bl_idname = &quot;<span class="ph" data-n="3" title="${3:object.my_modal}">object.my_modal</span>&quot;
+    bl_label = &quot;<span class="ph" data-n="4" title="${4:My Modal Operator}">My Modal Operator</span>&quot;
+
+    def modal(self, context, event):
+        if event.type in {&quot;ESC&quot;, &quot;RIGHTMOUSE&quot;}:
+            return {&quot;CANCELLED&quot;}
+
+        if event.type == &quot;MOUSEMOVE&quot;:
+            <span class="ph empty" data-n="5" title="Tab stop $5"></span>
+
+        return {&quot;RUNNING_MODAL&quot;}
+
+    def invoke(self, context, event):
+        context.window_manager.modal_handler_add(self)
+        return {&quot;RUNNING_MODAL&quot;}
+<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="panel blender sidebar panel class class ${1:view3d_pt_my_panel}(bpy.types.panel): bl_label = &quot;${2:my panel}&quot; bl_idname = &quot;${3:view3d_pt_my_panel}&quot; bl_space_type = &quot;view_3d&quot; bl_region_type = &quot;ui&quot; bl_category = &quot;${4:my tab}&quot; def draw(self, context): layout = self.layout ${5} $0 class view3d_pt_my_panel(bpy.types.panel): bl_label = &quot;my panel&quot; bl_idname = &quot;view3d_pt_my_panel&quot; bl_space_type = &quot;view_3d&quot; bl_region_type = &quot;ui&quot; bl_category = &quot;my tab&quot; def draw(self, context): layout = self.layout">
+  <div class="snippet-head"><code class="trigger">panel</code><span class="desc">Blender sidebar panel class</span></div>
+  <pre class="body"><code>class <span class="ph" data-n="1" title="${1:VIEW3D_PT_my_panel}">VIEW3D_PT_my_panel</span>(bpy.types.Panel):
+    bl_label = &quot;<span class="ph" data-n="2" title="${2:My Panel}">My Panel</span>&quot;
+    bl_idname = &quot;<span class="ph" data-n="3" title="${3:VIEW3D_PT_my_panel}">VIEW3D_PT_my_panel</span>&quot;
+    bl_space_type = &quot;VIEW_3D&quot;
+    bl_region_type = &quot;UI&quot;
+    bl_category = &quot;<span class="ph" data-n="4" title="${4:My Tab}">My Tab</span>&quot;
+
+    def draw(self, context):
+        layout = self.layout
+        <span class="ph empty" data-n="5" title="Tab stop $5"></span>
+<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="props blender propertygroup class ${1:myproperties}(bpy.types.propertygroup): ${2:my_prop}: bpy.props.${3:floatproperty}( name=&quot;${4:my prop}&quot;, description=&quot;${5:tooltip.}&quot;, default=${6:0.0}, ) $0 class myproperties(bpy.types.propertygroup): my_prop: bpy.props.floatproperty( name=&quot;my prop&quot;, description=&quot;tooltip.&quot;, default=0.0, )">
+  <div class="snippet-head"><code class="trigger">props</code><span class="desc">Blender PropertyGroup</span></div>
+  <pre class="body"><code>class <span class="ph" data-n="1" title="${1:MyProperties}">MyProperties</span>(bpy.types.PropertyGroup):
+    <span class="ph" data-n="2" title="${2:my_prop}">my_prop</span>: bpy.props.<span class="ph" data-n="3" title="${3:FloatProperty}">FloatProperty</span>(
+        name=&quot;<span class="ph" data-n="4" title="${4:My Prop}">My Prop</span>&quot;,
+        description=&quot;<span class="ph" data-n="5" title="${5:Tooltip.}">Tooltip.</span>&quot;,
+        default=<span class="ph" data-n="6" title="${6:0.0}">0.0</span>,
+    )
+<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="register register/unregister a tuple of classes classes = ( ${1:myoperator}, ) def register(): for cls in classes: bpy.utils.register_class(cls) def unregister(): for cls in reversed(classes): bpy.utils.unregister_class(cls) $0 classes = ( myoperator, ) def register(): for cls in classes: bpy.utils.register_class(cls) def unregister(): for cls in reversed(classes): bpy.utils.unregister_class(cls)">
+  <div class="snippet-head"><code class="trigger">register</code><span class="desc">register/unregister a tuple of classes</span></div>
+  <pre class="body"><code>classes = (
+    <span class="ph" data-n="1" title="${1:MyOperator}">MyOperator</span>,
+)
+
+
+def register():
+    for cls in classes:
+        bpy.utils.register_class(cls)
+
+
+def unregister():
+    for cls in reversed(classes):
+        bpy.utils.unregister_class(cls)
+<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="scene current scene scene = bpy.context.scene$0 scene = bpy.context.scene">
+  <div class="snippet-head"><code class="trigger">scene</code><span class="desc">current scene</span></div>
+  <pre class="body"><code>scene = bpy.context.scene<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="active active object obj = bpy.context.active_object$0 obj = bpy.context.active_object">
+  <div class="snippet-head"><code class="trigger">active</code><span class="desc">active object</span></div>
+  <pre class="body"><code>obj = bpy.context.active_object<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="select select an object and make it active obj = bpy.data.objects[&quot;${1:object}&quot;] bpy.ops.object.select_all(action=&quot;deselect&quot;) obj.select_set(true) bpy.context.view_layer.objects.active = obj $0 obj = bpy.data.objects[&quot;object&quot;] bpy.ops.object.select_all(action=&quot;deselect&quot;) obj.select_set(true) bpy.context.view_layer.objects.active = obj">
+  <div class="snippet-head"><code class="trigger">select</code><span class="desc">select an object and make it active</span></div>
+  <pre class="body"><code>obj = bpy.data.objects[&quot;<span class="ph" data-n="1" title="${1:Object}">Object</span>&quot;]
+bpy.ops.object.select_all(action=&quot;DESELECT&quot;)
+obj.select_set(True)
+bpy.context.view_layer.objects.active = obj
+<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="mesh create a mesh + object from verts/faces mesh = bpy.data.meshes.new(&quot;${1:mesh}&quot;) mesh.from_pydata(${2:vertices}, [], ${3:faces}) mesh.update() obj = bpy.data.objects.new(&quot;${4:object}&quot;, mesh) bpy.context.collection.objects.link(obj) ${5} $0 mesh = bpy.data.meshes.new(&quot;mesh&quot;) mesh.from_pydata(vertices, [], faces) mesh.update() obj = bpy.data.objects.new(&quot;object&quot;, mesh) bpy.context.collection.objects.link(obj)">
+  <div class="snippet-head"><code class="trigger">mesh</code><span class="desc">create a mesh + object from verts/faces</span></div>
+  <pre class="body"><code>mesh = bpy.data.meshes.new(&quot;<span class="ph" data-n="1" title="${1:Mesh}">Mesh</span>&quot;)
+mesh.from_pydata(<span class="ph" data-n="2" title="${2:vertices}">vertices</span>, [], <span class="ph" data-n="3" title="${3:faces}">faces</span>)
+mesh.update()
+
+obj = bpy.data.objects.new(&quot;<span class="ph" data-n="4" title="${4:Object}">Object</span>&quot;, mesh)
+bpy.context.collection.objects.link(obj)
+<span class="ph empty" data-n="5" title="Tab stop $5"></span>
+<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="mod add a modifier to the active object obj = bpy.context.active_object mod = obj.modifiers.new(name=&quot;${1:bevel}&quot;, type=&quot;${2:bevel}&quot;) ${3} $0 obj = bpy.context.active_object mod = obj.modifiers.new(name=&quot;bevel&quot;, type=&quot;bevel&quot;)">
+  <div class="snippet-head"><code class="trigger">mod</code><span class="desc">add a modifier to the active object</span></div>
+  <pre class="body"><code>obj = bpy.context.active_object
+mod = obj.modifiers.new(name=&quot;<span class="ph" data-n="1" title="${1:Bevel}">Bevel</span>&quot;, type=&quot;<span class="ph" data-n="2" title="${2:BEVEL}">BEVEL</span>&quot;)
+<span class="ph empty" data-n="3" title="Tab stop $3"></span>
+<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="applymod apply every modifier on the active object obj = bpy.context.active_object bpy.ops.object.select_all(action=&quot;deselect&quot;) obj.select_set(true) bpy.context.view_layer.objects.active = obj for mod in list(obj.modifiers): bpy.ops.object.modifier_apply(modifier=mod.name) $0 obj = bpy.context.active_object bpy.ops.object.select_all(action=&quot;deselect&quot;) obj.select_set(true) bpy.context.view_layer.objects.active = obj for mod in list(obj.modifiers): bpy.ops.object.modifier_apply(modifier=mod.name)">
+  <div class="snippet-head"><code class="trigger">applymod</code><span class="desc">apply every modifier on the active object</span></div>
+  <pre class="body"><code>obj = bpy.context.active_object
+bpy.ops.object.select_all(action=&quot;DESELECT&quot;)
+obj.select_set(True)
+bpy.context.view_layer.objects.active = obj
+
+for mod in list(obj.modifiers):
+    bpy.ops.object.modifier_apply(modifier=mod.name)
+<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="convert convert the active object to a mesh (applies modifiers) obj = bpy.context.active_object bpy.ops.object.select_all(action=&quot;deselect&quot;) obj.select_set(true) bpy.context.view_layer.objects.active = obj bpy.ops.object.convert(target=&quot;mesh&quot;) $0 obj = bpy.context.active_object bpy.ops.object.select_all(action=&quot;deselect&quot;) obj.select_set(true) bpy.context.view_layer.objects.active = obj bpy.ops.object.convert(target=&quot;mesh&quot;)">
+  <div class="snippet-head"><code class="trigger">convert</code><span class="desc">convert the active object to a mesh (applies modifiers)</span></div>
+  <pre class="body"><code>obj = bpy.context.active_object
+bpy.ops.object.select_all(action=&quot;DESELECT&quot;)
+obj.select_set(True)
+bpy.context.view_layer.objects.active = obj
+bpy.ops.object.convert(target=&quot;MESH&quot;)
+<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="assetin mark the active object as an asset (asset in) obj = bpy.context.active_object obj.asset_mark() obj.asset_data.description = &quot;${1:description}&quot; obj.asset_data.tags.new(&quot;${2:tag}&quot;) $0 obj = bpy.context.active_object obj.asset_mark() obj.asset_data.description = &quot;description&quot; obj.asset_data.tags.new(&quot;tag&quot;)">
+  <div class="snippet-head"><code class="trigger">assetin</code><span class="desc">mark the active object as an asset (asset in)</span></div>
+  <pre class="body"><code>obj = bpy.context.active_object
+obj.asset_mark()
+obj.asset_data.description = &quot;<span class="ph" data-n="1" title="${1:Description}">Description</span>&quot;
+obj.asset_data.tags.new(&quot;<span class="ph" data-n="2" title="${2:tag}">tag</span>&quot;)
+<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="assetout clear the asset flag from the active object (asset out) obj = bpy.context.active_object obj.asset_clear() $0 obj = bpy.context.active_object obj.asset_clear()">
+  <div class="snippet-head"><code class="trigger">assetout</code><span class="desc">clear the asset flag from the active object (asset out)</span></div>
+  <pre class="body"><code>obj = bpy.context.active_object
+obj.asset_clear()
+<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="assetload append/link an object from a .blend file with bpy.data.libraries.load(${1:filepath}, link=false) as (data_from, data_to): data_to.objects = [${2:name}] for item in data_to.objects: if item is not none: bpy.context.collection.objects.link(item) $0 with bpy.data.libraries.load(filepath, link=false) as (data_from, data_to): data_to.objects = [name] for item in data_to.objects: if item is not none: bpy.context.collection.objects.link(item)">
+  <div class="snippet-head"><code class="trigger">assetload</code><span class="desc">append/link an object from a .blend file</span></div>
+  <pre class="body"><code>with bpy.data.libraries.load(<span class="ph" data-n="1" title="${1:filepath}">filepath</span>, link=False) as (data_from, data_to):
+    data_to.objects = [<span class="ph" data-n="2" title="${2:name}">name</span>]
+
+for item in data_to.objects:
+    if item is not None:
+        bpy.context.collection.objects.link(item)
+<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="importobj import an obj file bpy.ops.wm.obj_import(filepath=&quot;${1:/path/to/file.obj}&quot;)$0 bpy.ops.wm.obj_import(filepath=&quot;/path/to/file.obj&quot;)">
+  <div class="snippet-head"><code class="trigger">importobj</code><span class="desc">import an OBJ file</span></div>
+  <pre class="body"><code>bpy.ops.wm.obj_import(filepath=&quot;<span class="ph" data-n="1" title="${1:/path/to/file.obj}">/path/to/file.obj</span>&quot;)<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="importgltf import a gltf/glb file bpy.ops.import_scene.gltf(filepath=&quot;${1:/path/to/file.glb}&quot;)$0 bpy.ops.import_scene.gltf(filepath=&quot;/path/to/file.glb&quot;)">
+  <div class="snippet-head"><code class="trigger">importgltf</code><span class="desc">import a glTF/GLB file</span></div>
+  <pre class="body"><code>bpy.ops.import_scene.gltf(filepath=&quot;<span class="ph" data-n="1" title="${1:/path/to/file.glb}">/path/to/file.glb</span>&quot;)<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="exportgltf export the selection as gltf/glb bpy.ops.export_scene.gltf( filepath=&quot;${1:/path/to/file.glb}&quot;, export_format=&quot;${2:glb}&quot;, use_selection=${3:true}, )$0 bpy.ops.export_scene.gltf( filepath=&quot;/path/to/file.glb&quot;, export_format=&quot;glb&quot;, use_selection=true, )">
+  <div class="snippet-head"><code class="trigger">exportgltf</code><span class="desc">export the selection as glTF/GLB</span></div>
+  <pre class="body"><code>bpy.ops.export_scene.gltf(
+    filepath=&quot;<span class="ph" data-n="1" title="${1:/path/to/file.glb}">/path/to/file.glb</span>&quot;,
+    export_format=&quot;<span class="ph" data-n="2" title="${2:GLB}">GLB</span>&quot;,
+    use_selection=<span class="ph" data-n="3" title="${3:True}">True</span>,
+)<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="collection create a collection and link it to the scene collection = bpy.data.collections.new(&quot;${1:collection}&quot;) bpy.context.scene.collection.children.link(collection) $0 collection = bpy.data.collections.new(&quot;collection&quot;) bpy.context.scene.collection.children.link(collection)">
+  <div class="snippet-head"><code class="trigger">collection</code><span class="desc">create a collection and link it to the scene</span></div>
+  <pre class="body"><code>collection = bpy.data.collections.new(&quot;<span class="ph" data-n="1" title="${1:Collection}">Collection</span>&quot;)
+bpy.context.scene.collection.children.link(collection)
+<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="material create a material and assign it to the active object obj = bpy.context.active_object mat = bpy.data.materials.new(name=&quot;${1:material}&quot;) mat.use_nodes = true bsdf = mat.node_tree.nodes.get(&quot;principled bsdf&quot;) if bsdf: bsdf.inputs[&quot;base color&quot;].default_value = (${2:0.8}, ${3:0.8}, ${4:0.8}, 1.0) obj.data.materials.append(mat) $0 obj = bpy.context.active_object mat = bpy.data.materials.new(name=&quot;material&quot;) mat.use_nodes = true bsdf = mat.node_tree.nodes.get(&quot;principled bsdf&quot;) if bsdf: bsdf.inputs[&quot;base color&quot;].default_value = (0.8, 0.8, 0.8, 1.0) obj.data.materials.append(mat)">
+  <div class="snippet-head"><code class="trigger">material</code><span class="desc">create a material and assign it to the active object</span></div>
+  <pre class="body"><code>obj = bpy.context.active_object
+mat = bpy.data.materials.new(name=&quot;<span class="ph" data-n="1" title="${1:Material}">Material</span>&quot;)
+mat.use_nodes = True
+
+bsdf = mat.node_tree.nodes.get(&quot;Principled BSDF&quot;)
+if bsdf:
+    bsdf.inputs[&quot;Base Color&quot;].default_value = (<span class="ph" data-n="2" title="${2:0.8}">0.8</span>, <span class="ph" data-n="3" title="${3:0.8}">0.8</span>, <span class="ph" data-n="4" title="${4:0.8}">0.8</span>, 1.0)
+
+obj.data.materials.append(mat)
+<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article></div>
+</section>
+<section class="module models" id="steel">
+  <p class="module-title">module: steel <a href="#steel" title="link to this module">&rarr;</a><span class="count">23 snippets</span></p>
+  <div class="module-box">
+<article class="snippet" data-search="req require a helix/steel module (require &quot;${1:helix/editor.scm}&quot;)$0 (require &quot;helix/editor.scm&quot;)">
+  <div class="snippet-head"><code class="trigger">req</code><span class="desc">require a Helix/Steel module</span></div>
+  <pre class="body"><code>(require &quot;<span class="ph" data-n="1" title="${1:helix/editor.scm}">helix/editor.scm</span>&quot;)<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="reqb require-builtin a steel stdlib module (require-builtin ${1:steel/filesystem})$0 (require-builtin steel/filesystem)">
+  <div class="snippet-head"><code class="trigger">reqb</code><span class="desc">require-builtin a Steel stdlib module</span></div>
+  <pre class="body"><code>(require-builtin <span class="ph" data-n="1" title="${1:steel/filesystem}">steel/filesystem</span>)<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="reqp require a module with a prefix (require (prefix-in ${1:helix.static.} &quot;${2:helix/static.scm}&quot;))$0 (require (prefix-in helix.static. &quot;helix/static.scm&quot;))">
+  <div class="snippet-head"><code class="trigger">reqp</code><span class="desc">require a module with a prefix</span></div>
+  <pre class="body"><code>(require (prefix-in <span class="ph" data-n="1" title="${1:helix.static.}">helix.static.</span> &quot;<span class="ph" data-n="2" title="${2:helix/static.scm}">helix/static.scm</span>&quot;))<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="reqrun require the run-command cog (require &quot;run-command/run-command.scm&quot;)$0 (require &quot;run-command/run-command.scm&quot;)">
+  <div class="snippet-head"><code class="trigger">reqrun</code><span class="desc">require the run-command cog</span></div>
+  <pre class="body"><code>(require &quot;run-command/run-command.scm&quot;)<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="reqports require the file ports module (require-builtin steel/ports)$0 (require-builtin steel/ports)">
+  <div class="snippet-head"><code class="trigger">reqports</code><span class="desc">require the file ports module</span></div>
+  <pre class="body"><code>(require-builtin steel/ports)<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="provide export a name from the module (provide ${1:name})$0 (provide name)">
+  <div class="snippet-head"><code class="trigger">provide</code><span class="desc">export a name from the module</span></div>
+  <pre class="body"><code>(provide <span class="ph" data-n="1" title="${1:name}">name</span>)<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="def define a variable (define ${1:name} ${2:value})$0 (define name value)">
+  <div class="snippet-head"><code class="trigger">def</code><span class="desc">define a variable</span></div>
+  <pre class="body"><code>(define <span class="ph" data-n="1" title="${1:name}">name</span> <span class="ph" data-n="2" title="${2:value}">value</span>)<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="defn define a function (define (${1:name} ${2:args}) ${3})$0 (define (name args) )">
+  <div class="snippet-head"><code class="trigger">defn</code><span class="desc">define a function</span></div>
+  <pre class="body"><code>(define (<span class="ph" data-n="1" title="${1:name}">name</span> <span class="ph" data-n="2" title="${2:args}">args</span>)
+  <span class="ph empty" data-n="3" title="Tab stop $3"></span>)<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="lambda anonymous function (lambda (${1:args}) ${2})$0 (lambda (args) )">
+  <div class="snippet-head"><code class="trigger">lambda</code><span class="desc">anonymous function</span></div>
+  <pre class="body"><code>(lambda (<span class="ph" data-n="1" title="${1:args}">args</span>) <span class="ph empty" data-n="2" title="Tab stop $2"></span>)<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="let let bindings (let ([${1:name} ${2:value}]) ${3})$0 (let ([name value]) )">
+  <div class="snippet-head"><code class="trigger">let</code><span class="desc">let bindings</span></div>
+  <pre class="body"><code>(let ([<span class="ph" data-n="1" title="${1:name}">name</span> <span class="ph" data-n="2" title="${2:value}">value</span>])
+  <span class="ph empty" data-n="3" title="Tab stop $3"></span>)<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="letstar let* bindings (evaluated in order) (let* ([${1:name} ${2:value}]) ${3})$0 (let* ([name value]) )">
+  <div class="snippet-head"><code class="trigger">letstar</code><span class="desc">let* bindings (evaluated in order)</span></div>
+  <pre class="body"><code>(let* ([<span class="ph" data-n="1" title="${1:name}">name</span> <span class="ph" data-n="2" title="${2:value}">value</span>])
+  <span class="ph empty" data-n="3" title="Tab stop $3"></span>)<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="setv set! an existing variable (set! ${1:name} ${2:value})$0 (set! name value)">
+  <div class="snippet-head"><code class="trigger">setv</code><span class="desc">set! an existing variable</span></div>
+  <pre class="body"><code>(set! <span class="ph" data-n="1" title="${1:name}">name</span> <span class="ph" data-n="2" title="${2:value}">value</span>)<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="if if expression (if ${1:condition} ${2:then} ${3:else})$0 (if condition then else)">
+  <div class="snippet-head"><code class="trigger">if</code><span class="desc">if expression</span></div>
+  <pre class="body"><code>(if <span class="ph" data-n="1" title="${1:condition}">condition</span>
+    <span class="ph" data-n="2" title="${2:then}">then</span>
+    <span class="ph" data-n="3" title="${3:else}">else</span>)<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="when when (no else branch) (when ${1:condition} ${2})$0 (when condition )">
+  <div class="snippet-head"><code class="trigger">when</code><span class="desc">when (no else branch)</span></div>
+  <pre class="body"><code>(when <span class="ph" data-n="1" title="${1:condition}">condition</span>
+  <span class="ph empty" data-n="2" title="Tab stop $2"></span>)<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="cond cond with an else branch (cond [${1:test} ${2:result}] [else ${3:default}])$0 (cond [test result] [else default])">
+  <div class="snippet-head"><code class="trigger">cond</code><span class="desc">cond with an else branch</span></div>
+  <pre class="body"><code>(cond
+  [<span class="ph" data-n="1" title="${1:test}">test</span> <span class="ph" data-n="2" title="${2:result}">result</span>]
+  [else <span class="ph" data-n="3" title="${3:default}">default</span>])<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="doc helix command doc comment ;;@doc ;; ${1:describe what the command does}$0 ;;@doc ;; describe what the command does">
+  <div class="snippet-head"><code class="trigger">doc</code><span class="desc">Helix command doc comment</span></div>
+  <pre class="body"><code>;;@doc
+;; <span class="ph" data-n="1" title="${1:Describe what the command does}">Describe what the command does</span><span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="cmd helix typed command + provide ;;@doc ;; ${1:describe what the command does} (define (${2:command-name} . args) ${3}) (provide ${2:command-name})$0 ;;@doc ;; describe what the command does (define (command-name . args) ) (provide command-name)">
+  <div class="snippet-head"><code class="trigger">cmd</code><span class="desc">Helix typed command + provide</span></div>
+  <pre class="body"><code>;;@doc
+;; <span class="ph" data-n="1" title="${1:Describe what the command does}">Describe what the command does</span>
+(define (<span class="ph" data-n="2" title="${2:command-name}">command-name</span> . args)
+  <span class="ph empty" data-n="3" title="Tab stop $3"></span>)
+
+(provide <span class="ph" data-n="2" title="${2:command-name}">command-name</span>)<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="plugin full helix steel plugin skeleton (require &quot;helix/editor.scm&quot;) (require &quot;helix/misc.scm&quot;) (require (prefix-in helix.static. &quot;helix/static.scm&quot;)) (provide ${1:command-name}) ;;@doc ;; ${2:describe what the command does} (define (${1:command-name} . args) ${3})$0 (require &quot;helix/editor.scm&quot;) (require &quot;helix/misc.scm&quot;) (require (prefix-in helix.static. &quot;helix/static.scm&quot;)) (provide command-name) ;;@doc ;; describe what the command does (define (command-name . args) )">
+  <div class="snippet-head"><code class="trigger">plugin</code><span class="desc">full Helix Steel plugin skeleton</span></div>
+  <pre class="body"><code>(require &quot;helix/editor.scm&quot;)
+(require &quot;helix/misc.scm&quot;)
+(require (prefix-in helix.static. &quot;helix/static.scm&quot;))
+
+(provide <span class="ph" data-n="1" title="${1:command-name}">command-name</span>)
+
+;;@doc
+;; <span class="ph" data-n="2" title="${2:Describe what the command does}">Describe what the command does</span>
+(define (<span class="ph" data-n="1" title="${1:command-name}">command-name</span> . args)
+  <span class="ph empty" data-n="3" title="Tab stop $3"></span>)<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="readf read a whole file into a string (define in (open-input-file ${1:&quot;file.txt&quot;})) (define contents (read-port-to-string in)) (close-input-port in) $0 (define in (open-input-file &quot;file.txt&quot;)) (define contents (read-port-to-string in)) (close-input-port in)">
+  <div class="snippet-head"><code class="trigger">readf</code><span class="desc">read a whole file into a string</span></div>
+  <pre class="body"><code>(define in (open-input-file <span class="ph" data-n="1" title="${1:&quot;file.txt&quot;}">&quot;file.txt&quot;</span>))
+(define contents (read-port-to-string in))
+(close-input-port in)
+<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="writef write a string to a file (overwrite) (define out (open-output-file ${1:&quot;file.txt&quot;} #:exists &#x27;truncate)) (write-string ${2:contents} out) (close-output-port out)$0 (define out (open-output-file &quot;file.txt&quot; #:exists &#x27;truncate)) (write-string contents out) (close-output-port out)">
+  <div class="snippet-head"><code class="trigger">writef</code><span class="desc">write a string to a file (overwrite)</span></div>
+  <pre class="body"><code>(define out (open-output-file <span class="ph" data-n="1" title="${1:&quot;file.txt&quot;}">&quot;file.txt&quot;</span> #:exists &#x27;truncate))
+(write-string <span class="ph" data-n="2" title="${2:contents}">contents</span> out)
+(close-output-port out)<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="appendf append a string to a file (define out (open-output-file ${1:&quot;file.txt&quot;} #:exists &#x27;append)) (write-string ${2:contents} out) (close-output-port out)$0 (define out (open-output-file &quot;file.txt&quot; #:exists &#x27;append)) (write-string contents out) (close-output-port out)">
+  <div class="snippet-head"><code class="trigger">appendf</code><span class="desc">append a string to a file</span></div>
+  <pre class="body"><code>(define out (open-output-file <span class="ph" data-n="1" title="${1:&quot;file.txt&quot;}">&quot;file.txt&quot;</span> #:exists &#x27;append))
+(write-string <span class="ph" data-n="2" title="${2:contents}">contents</span> out)
+(close-output-port out)<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="run run a shell command and capture stdout (define result (run-command ${1:&quot;echo hello&quot;})) (hash-ref result &#x27;stdout)$0 (define result (run-command &quot;echo hello&quot;)) (hash-ref result &#x27;stdout)">
+  <div class="snippet-head"><code class="trigger">run</code><span class="desc">run a shell command and capture stdout</span></div>
+  <pre class="body"><code>(define result (run-command <span class="ph" data-n="1" title="${1:&quot;echo hello&quot;}">&quot;echo hello&quot;</span>))
+(hash-ref result &#x27;stdout)<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article>
+<article class="snippet" data-search="runsh run a shell command, report success/error in the status line (define result (run-command ${1:&quot;echo hello&quot;})) (if (hash-ref result &#x27;ok) (set-status! (hash-ref result &#x27;stdout)) (set-error! (hash-ref result &#x27;stderr)))$0 (define result (run-command &quot;echo hello&quot;)) (if (hash-ref result &#x27;ok) (set-status! (hash-ref result &#x27;stdout)) (set-error! (hash-ref result &#x27;stderr)))">
+  <div class="snippet-head"><code class="trigger">runsh</code><span class="desc">run a shell command, report success/error in the status line</span></div>
+  <pre class="body"><code>(define result (run-command <span class="ph" data-n="1" title="${1:&quot;echo hello&quot;}">&quot;echo hello&quot;</span>))
+(if (hash-ref result &#x27;ok)
+    (set-status! (hash-ref result &#x27;stdout))
+    (set-error! (hash-ref result &#x27;stderr)))<span class="stop" title="Final cursor ($0)">$0</span></code></pre>
+</article></div>
+</section>
+<div id="copyright">
+  <p>Generated from <a href="snippets.toml">snippets.toml</a> by <a href="render_snippets.py">render_snippets.py</a>.</p>
+  <p>Layout borrowed from the <a href="https://www.raylib.com/cheatsheet/cheatsheet.html">raylib cheatsheet</a>.</p>
+</div>
+</div>
+<script>
+(function () {
+    var body = document.body;
+    var toggle = document.getElementById("darkmode");
+    var key = "helix-snippets-dark";
+
+    function label() {
+        toggle.textContent = body.classList.contains("darkmode")
+            ? "[light mode]"
+            : "[dark mode]";
+    }
+
+    if (localStorage.getItem(key) === "1") body.classList.add("darkmode");
+    label();
+
+    toggle.addEventListener("click", function (event) {
+        event.preventDefault();
+        body.classList.toggle("darkmode");
+        localStorage.setItem(key, body.classList.contains("darkmode") ? "1" : "0");
+        label();
+    });
+
+    var filter = document.getElementById("filter");
+    filter.addEventListener("input", function () {
+        var query = filter.value.trim().toLowerCase();
+        document.querySelectorAll(".snippet").forEach(function (snippet) {
+            snippet.hidden =
+                query !== "" && snippet.dataset.search.indexOf(query) === -1;
+        });
+        document.querySelectorAll(".module").forEach(function (module) {
+            module.hidden = !module.querySelector(".snippet:not([hidden])");
+        });
+    });
+})();
+</script>
+</body>
+</html>

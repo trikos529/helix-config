@@ -12,12 +12,16 @@ handling.
 
 - `snippets.toml` — the snippet definitions.
 - `snippet_server.py` — the LSP completion server.
+- `snippets.html` — quick reference card for every snippet (open in a browser).
+- `render_snippets.py` — regenerates `snippets.html` from `snippets.toml`.
 
 Installed paths:
 
 ```text
 ~/.config/snippets/snippets.toml
 ~/.config/snippets/snippet_server.py
+~/.config/snippets/snippets.html
+~/.config/snippets/render_snippets.py
 ```
 
 `~/.config/helix/languages.toml` registers the server and attaches it to each
@@ -63,6 +67,18 @@ Blender addon  addon  op  modal  panel  props  register
 Steel   req  reqb  reqp  reqrun  reqports  provide  def  defn  lambda
         let  letstar  setv  if  when  cond  doc  cmd  plugin
         readf  writef  appendf  run  runsh
+```
+
+## Quick reference card
+
+`snippets.html` shows every trigger, its description and the text it inserts,
+with placeholders highlighted by tab-stop number. Open it directly in a
+browser; no server is needed. It has a filter box and a dark mode toggle.
+
+Regenerate it after editing `snippets.toml`:
+
+```sh
+python3 render_snippets.py
 ```
 
 Python snippets are aimed at Blender addon development: `addon` is the full

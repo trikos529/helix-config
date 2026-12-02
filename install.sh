@@ -37,6 +37,8 @@ cp "$REPO_DIR/cmade/README.md"              "$CMADE_DIR/"
 
 cp "$REPO_DIR/snippets/snippets.toml"         "$SNIPPETS_DIR/"
 cp "$REPO_DIR/snippets/snippet_server.py"     "$SNIPPETS_DIR/"
+cp "$REPO_DIR/snippets/snippets.html"         "$SNIPPETS_DIR/"
+cp "$REPO_DIR/snippets/render_snippets.py"    "$SNIPPETS_DIR/"
 cp "$REPO_DIR/snippets/README.md"             "$SNIPPETS_DIR/"
 
 # helix.scm does (require "cmade.scm"), so the plugin must be reachable from
