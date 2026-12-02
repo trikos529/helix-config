@@ -1,7 +1,7 @@
 # helix-config
 
-My [Helix](https://helix-editor.com) configuration plus the Steel extensions I
-use with it.
+My [Helix](https://helix-editor.com) configuration plus the Steel extensions and
+the snippet plugin I use with it.
 
 This setup targets the Steel-enabled Helix build (`helix-steel-git`), which
 lets Helix load Scheme (`.scm`) plugins.
@@ -13,21 +13,26 @@ helix/                 -> ~/.config/helix
 ├── config.toml        editor settings and keymaps
 ├── languages.toml     language servers, including the snippet server
 ├── init.scm           entry point, requires helix.scm
-├── helix.scm          loads the cmakep plugin, defines hello-steel
+├── helix.scm          loads the cmade plugin, defines hello-steel
 └── themes/
     └── custom.toml    a spare theme (not enabled)
 
-cmakep/                -> ~/.config/cmakep
-├── cmakep.scm         :cmakep <name> <executable|library>
-├── cmakep-core.scm    pure-Steel project scaffolding logic
-├── README.md          cmakep documentation
-└── snippets/
-    ├── snippets.toml  C++, CSS, Python (Blender) and Steel snippets
-    └── snippet_server.py  stdlib-only LSP that serves the snippets
+cmade/                 -> ~/.config/cmade
+├── cmade.scm          :cmade <name> <executable|library>
+├── cmade-core.scm     pure-Steel project scaffolding logic
+└── README.md          cmade documentation
+
+snippets/              -> ~/.config/snippets
+├── snippets.toml      C++, CSS, Python (Blender) and Steel snippets
+├── snippet_server.py  stdlib-only LSP that serves the snippets
+└── README.md          snippet plugin documentation
 ```
 
-`helix.scm` requires `cmakep.scm`, so `install.sh` symlinks the plugin from
-`~/.config/cmakep` into `~/.config/helix`.
+`helix.scm` requires `cmade.scm`, so `install.sh` symlinks the plugin from
+`~/.config/cmade` into `~/.config/helix`.
+
+The `cmade` and `snippets` plugins are independent: each one has its own folder
+and install target, and either can be installed, updated or removed on its own.
 
 ## Install
 
@@ -51,17 +56,19 @@ current user.
 ## Updating
 
 The repo is a snapshot of the live config. After changing files in
-`~/.config/helix` or `~/.config/cmakep`, copy them back and push:
+`~/.config/helix`, `~/.config/cmade` or `~/.config/snippets`, copy them back and
+push:
 
 ```sh
 cd ~/Projects/helix-config
 cp ~/.config/helix/config.toml ~/.config/helix/languages.toml \
    ~/.config/helix/init.scm ~/.config/helix/helix.scm helix/
 cp ~/.config/helix/themes/custom.toml helix/themes/
-cp ~/.config/cmakep/cmakep.scm ~/.config/cmakep/cmakep-core.scm \
-   ~/.config/cmakep/README.md cmakep/
-cp ~/.config/cmakep/snippets/snippets.toml \
-   ~/.config/cmakep/snippets/snippet_server.py cmakep/snippets/
+cp ~/.config/cmade/cmade.scm ~/.config/cmade/cmade-core.scm \
+   ~/.config/cmade/README.md cmade/
+cp ~/.config/snippets/snippets.toml \
+   ~/.config/snippets/snippet_server.py \
+   ~/.config/snippets/README.md snippets/
 git add -A && git commit -m "update" && git push
 ```
 
@@ -69,24 +76,24 @@ git add -A && git commit -m "update" && git push
 
 - `C-g` opens lazygit in a scratch buffer.
 
-## cmakep
+## cmade
 
 From Helix:
 
 ```text
-:cmakep <name> <executable|library>
-:cmakep <name>
-:cmakep
+:cmade <name> <executable|library>
+:cmade <name>
+:cmade
 ```
 
 Creates a CMake project with `CMakeLists.txt`, `build/`, `src/`, `dep/` and
-`assets/`. See `cmakep/README.md` for details.
+`assets/`. See `cmade/README.md` for details.
 
 ## Snippets
 
 Helix 25.07 only expands snippets with tab stops when they come from an LSP
-server, so `cmakep/snippets/snippet_server.py` serves `snippets.toml` as
-completion items and Helix does the insertion.
+server, so `snippets/snippet_server.py` serves `snippets.toml` as completion
+items and Helix does the insertion.
 
 Type a trigger in insert mode, select it with `Ctrl-n`, press `Enter`, then
 jump through the placeholders with `Tab`.
@@ -113,5 +120,6 @@ Steel snippets apply to `.scm` files (Helix's language id for them is
 `scheme`). `reqports` is needed before `readf`/`writef`/`appendf`, and
 `reqrun` before `run`/`runsh`.
 
-Edit `snippets.toml` and the server reloads it on the next completion; no
-Helix restart needed.
+See `snippets/README.md` for the full trigger list and notes. Edit
+`snippets.toml` and the server reloads it on the next completion; no Helix
+restart needed.

@@ -1,25 +1,25 @@
 # Snippet completion server (Helix expands the snippets with tabstops).
-[language-server.cmakep-snippets]
+[language-server.helix-snippets]
 command = "python3"
-args = ["/home/thanasis/.config/cmakep/snippets/snippet_server.py"]
+args = ["/home/thanasis/.config/snippets/snippet_server.py"]
 
 # C++ keeps clangd and adds the snippet server.
 [[language]]
 name = "cpp"
-language-servers = ["clangd", "cmakep-snippets"]
+language-servers = ["clangd", "helix-snippets"]
 
 # CSS uses the snippet server as its completion source.
 [[language]]
 name = "css"
-language-servers = ["cmakep-snippets"]
+language-servers = ["helix-snippets"]
 
 # Python, mostly for Blender addons. Add "pylsp" to this list if you install
 # python-lsp-server.
 [[language]]
 name = "python"
-language-servers = ["cmakep-snippets"]
+language-servers = ["helix-snippets"]
 
 # Steel plugins are .scm files, which Helix treats as "scheme".
 [[language]]
 name = "scheme"
-language-servers = ["cmakep-snippets"]
+language-servers = ["helix-snippets"]

@@ -1,6 +1,6 @@
 (require "helix/editor.scm")
 (require "helix/misc.scm")
-(require "cmakep.scm")
+(require "cmade.scm")
 
 
 ;;@doc
@@ -9,4 +9,4 @@
   (set-status! "Steel engine is active!"))
 
 (provide hello-steel
-         cmakep)
+         cmade)
