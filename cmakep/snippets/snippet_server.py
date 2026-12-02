@@ -27,6 +27,8 @@ LANGUAGE_ALIASES = {
     "cpp": "cpp",
     "c++": "cpp",
     "css": "css",
+    "py": "python",
+    "python3": "python",
 }
 
 

@@ -22,7 +22,7 @@ cmakep/                -> ~/.config/cmakep
 ├── cmakep-core.scm    pure-Steel project scaffolding logic
 ├── README.md          cmakep documentation
 └── snippets/
-    ├── snippets.toml  C++, CSS and Steel snippets
+    ├── snippets.toml  C++, CSS, Python (Blender) and Steel snippets
     └── snippet_server.py  stdlib-only LSP that serves the snippets
 ```
 
@@ -94,10 +94,20 @@ jump through the placeholders with `Tab`.
 ```text
 C++     out  in  svec  while  for  dowhile  func  class  switch
 CSS     class  .class  id  #id  element  group  hover  typo  color  grid  flex  center
+Python  import  from  bpy  bpyprops  switch  if  for  while  try  with
+        def  class  lambda  main
+Blender addon  addon  op  modal  panel  props  register
+        scene  active  select  mesh  mod  applymod  convert
+        assetin  assetout  assetload  importobj  importgltf  exportgltf
+        collection  material
 Steel   req  reqb  reqp  reqrun  reqports  provide  def  defn  lambda
         let  letstar  setv  if  when  cond  doc  cmd  plugin
         readf  writef  appendf  run  runsh
 ```
+
+Python snippets are aimed at Blender addon development: `addon` is the full
+`bl_info` + register skeleton, `switch` inserts a `match`/`case`, and
+`assetin`/`assetout` mark and clear the active object as an asset.
 
 Steel snippets apply to `.scm` files (Helix's language id for them is
 `scheme`). `reqports` is needed before `readf`/`writef`/`appendf`, and

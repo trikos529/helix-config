@@ -13,6 +13,12 @@ language-servers = ["clangd", "cmakep-snippets"]
 name = "css"
 language-servers = ["cmakep-snippets"]
 
+# Python, mostly for Blender addons. Add "pylsp" to this list if you install
+# python-lsp-server.
+[[language]]
+name = "python"
+language-servers = ["cmakep-snippets"]
+
 # Steel plugins are .scm files, which Helix treats as "scheme".
 [[language]]
 name = "scheme"

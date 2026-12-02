@@ -148,6 +148,311 @@ align-items: center;
 justify-content: center;$0'''
 
 # ---------------------------------------------------------------------------
+# Python (general syntax + Blender addon helpers)
+# ---------------------------------------------------------------------------
+
+[python.import]
+description = "import a module"
+body = '''import ${1:bpy}$0'''
+
+[python.from]
+description = "from ... import ..."
+body = '''from ${1:bpy.props} import ${2:BoolProperty, FloatProperty}$0'''
+
+[python.bpy]
+description = "import bpy (Blender)"
+body = '''import bpy$0'''
+
+[python.bpyprops]
+description = "import the common bpy.props helpers"
+body = '''from bpy.props import (
+    BoolProperty,
+    EnumProperty,
+    FloatProperty,
+    IntProperty,
+    StringProperty,
+)$0'''
+
+[python.switch]
+description = "match/case statement (Python 3.10+)"
+body = '''match ${1:value}:
+    case ${2:pattern}:
+        ${3}
+    case _:
+        ${4}$0'''
+
+[python.if]
+description = "if statement"
+body = '''if ${1:condition}:
+    ${2}$0'''
+
+[python.for]
+description = "for loop"
+body = '''for ${1:item} in ${2:items}:
+    ${3}$0'''
+
+[python.while]
+description = "while loop"
+body = '''while ${1:condition}:
+    ${2}$0'''
+
+[python.try]
+description = "try/except/finally"
+body = '''try:
+    ${1}
+except ${2:Exception} as exc:
+    ${3}
+finally:
+    ${4}$0'''
+
+[python.with]
+description = "with statement"
+body = '''with ${1:expression} as ${2:value}:
+    ${3}$0'''
+
+[python.def]
+description = "function definition"
+body = '''def ${1:function_name}(${2:args}):
+    """${3:Docstring.}"""
+    ${4}$0'''
+
+[python.class]
+description = "class definition"
+body = '''class ${1:Name}:
+    """${2:Docstring.}"""
+
+    def __init__(self, ${3:args}):
+        ${4}$0'''
+
+[python.lambda]
+description = "lambda expression"
+body = '''lambda ${1:args}: ${2:expression}$0'''
+
+[python.main]
+description = "script entry point"
+body = '''if __name__ == "__main__":
+    ${1:main()}$0'''
+
+[python.addon]
+description = "full Blender addon skeleton (bl_info + register)"
+body = '''bl_info = {
+    "name": "${1:My Addon}",
+    "author": "${2:Your Name}",
+    "version": (${3:1}, ${4:0}, ${5:0}),
+    "blender": (${6:4}, ${7:2}, ${8:0}),
+    "location": "${9:View3D > Sidebar > My Tab}",
+    "description": "${10:What the addon does}",
+    "category": "${11:Object}",
+}
+
+import bpy
+
+${12}
+
+
+def register():
+    ${13}
+
+
+def unregister():
+    ${14}
+
+
+if __name__ == "__main__":
+    register()
+$0'''
+
+[python.op]
+description = "Blender operator class"
+body = '''class ${1:OBJECT_OT_my_operator}(bpy.types.Operator):
+    """${2:Tooltip for the operator.}"""
+
+    bl_idname = "${3:object.my_operator}"
+    bl_label = "${4:My Operator}"
+    bl_options = {"REGISTER", "UNDO"}
+
+    def execute(self, context):
+        ${5}
+        return {"FINISHED"}
+$0'''
+
+[python.modal]
+description = "Blender modal operator class"
+body = '''class ${1:OBJECT_OT_my_modal}(bpy.types.Operator):
+    """${2:Tooltip for the operator.}"""
+
+    bl_idname = "${3:object.my_modal}"
+    bl_label = "${4:My Modal Operator}"
+
+    def modal(self, context, event):
+        if event.type in {"ESC", "RIGHTMOUSE"}:
+            return {"CANCELLED"}
+
+        if event.type == "MOUSEMOVE":
+            ${5}
+
+        return {"RUNNING_MODAL"}
+
+    def invoke(self, context, event):
+        context.window_manager.modal_handler_add(self)
+        return {"RUNNING_MODAL"}
+$0'''
+
+[python.panel]
+description = "Blender sidebar panel class"
+body = '''class ${1:VIEW3D_PT_my_panel}(bpy.types.Panel):
+    bl_label = "${2:My Panel}"
+    bl_idname = "${3:VIEW3D_PT_my_panel}"
+    bl_space_type = "VIEW_3D"
+    bl_region_type = "UI"
+    bl_category = "${4:My Tab}"
+
+    def draw(self, context):
+        layout = self.layout
+        ${5}
+$0'''
+
+[python.props]
+description = "Blender PropertyGroup"
+body = '''class ${1:MyProperties}(bpy.types.PropertyGroup):
+    ${2:my_prop}: bpy.props.${3:FloatProperty}(
+        name="${4:My Prop}",
+        description="${5:Tooltip.}",
+        default=${6:0.0},
+    )
+$0'''
+
+[python.register]
+description = "register/unregister a tuple of classes"
+body = '''classes = (
+    ${1:MyOperator},
+)
+
+
+def register():
+    for cls in classes:
+        bpy.utils.register_class(cls)
+
+
+def unregister():
+    for cls in reversed(classes):
+        bpy.utils.unregister_class(cls)
+$0'''
+
+[python.scene]
+description = "current scene"
+body = '''scene = bpy.context.scene$0'''
+
+[python.active]
+description = "active object"
+body = '''obj = bpy.context.active_object$0'''
+
+[python.select]
+description = "select an object and make it active"
+body = '''obj = bpy.data.objects["${1:Object}"]
+bpy.ops.object.select_all(action="DESELECT")
+obj.select_set(True)
+bpy.context.view_layer.objects.active = obj
+$0'''
+
+[python.mesh]
+description = "create a mesh + object from verts/faces"
+body = '''mesh = bpy.data.meshes.new("${1:Mesh}")
+mesh.from_pydata(${2:vertices}, [], ${3:faces})
+mesh.update()
+
+obj = bpy.data.objects.new("${4:Object}", mesh)
+bpy.context.collection.objects.link(obj)
+${5}
+$0'''
+
+[python.mod]
+description = "add a modifier to the active object"
+body = '''obj = bpy.context.active_object
+mod = obj.modifiers.new(name="${1:Bevel}", type="${2:BEVEL}")
+${3}
+$0'''
+
+[python.applymod]
+description = "apply every modifier on the active object"
+body = '''obj = bpy.context.active_object
+bpy.ops.object.select_all(action="DESELECT")
+obj.select_set(True)
+bpy.context.view_layer.objects.active = obj
+
+for mod in list(obj.modifiers):
+    bpy.ops.object.modifier_apply(modifier=mod.name)
+$0'''
+
+[python.convert]
+description = "convert the active object to a mesh (applies modifiers)"
+body = '''obj = bpy.context.active_object
+bpy.ops.object.select_all(action="DESELECT")
+obj.select_set(True)
+bpy.context.view_layer.objects.active = obj
+bpy.ops.object.convert(target="MESH")
+$0'''
+
+[python.assetin]
+description = "mark the active object as an asset (asset in)"
+body = '''obj = bpy.context.active_object
+obj.asset_mark()
+obj.asset_data.description = "${1:Description}"
+obj.asset_data.tags.new("${2:tag}")
+$0'''
+
+[python.assetout]
+description = "clear the asset flag from the active object (asset out)"
+body = '''obj = bpy.context.active_object
+obj.asset_clear()
+$0'''
+
+[python.assetload]
+description = "append/link an object from a .blend file"
+body = '''with bpy.data.libraries.load(${1:filepath}, link=False) as (data_from, data_to):
+    data_to.objects = [${2:name}]
+
+for item in data_to.objects:
+    if item is not None:
+        bpy.context.collection.objects.link(item)
+$0'''
+
+[python.importobj]
+description = "import an OBJ file"
+body = '''bpy.ops.wm.obj_import(filepath="${1:/path/to/file.obj}")$0'''
+
+[python.importgltf]
+description = "import a glTF/GLB file"
+body = '''bpy.ops.import_scene.gltf(filepath="${1:/path/to/file.glb}")$0'''
+
+[python.exportgltf]
+description = "export the selection as glTF/GLB"
+body = '''bpy.ops.export_scene.gltf(
+    filepath="${1:/path/to/file.glb}",
+    export_format="${2:GLB}",
+    use_selection=${3:True},
+)$0'''
+
+[python.collection]
+description = "create a collection and link it to the scene"
+body = '''collection = bpy.data.collections.new("${1:Collection}")
+bpy.context.scene.collection.children.link(collection)
+$0'''
+
+[python.material]
+description = "create a material and assign it to the active object"
+body = '''obj = bpy.context.active_object
+mat = bpy.data.materials.new(name="${1:Material}")
+mat.use_nodes = True
+
+bsdf = mat.node_tree.nodes.get("Principled BSDF")
+if bsdf:
+    bsdf.inputs["Base Color"].default_value = (${2:0.8}, ${3:0.8}, ${4:0.8}, 1.0)
+
+obj.data.materials.append(mat)
+$0'''
+
+# ---------------------------------------------------------------------------
 # Steel (Helix plugins; .scm files use the "scheme" language id)
 # ---------------------------------------------------------------------------
 
