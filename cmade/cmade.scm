@@ -8,9 +8,15 @@
 ;;   :cmade <name>              ; prompts for the type
 ;;   :cmade                     ; prompts for name and type
 ;;
+;;   :cmade-build [project-dir]
+;;   :cmade-execute [args...]
+;;   :cmade-link <name> <include-path> <lib-name>
+;;   :cmade-link <pkg-config-package>
+;;
 ;; The project is created in a new folder named <name> inside Helix's current
 ;; working directory. A fourth argument can override the base directory.
 
+(require-builtin steel/filesystem)
 (require "helix/editor.scm")
 (require "helix/misc.scm")
 (require (prefix-in helix. "helix/commands.scm"))
@@ -20,7 +26,8 @@
 (provide cmade
          cmade-build
          cmade-execute
-         cmade-run)
+         cmade-run
+         cmade-link)
 
 (define (cmade-current-dir)
   (helix.static.get-helix-cwd))
@@ -141,3 +148,73 @@
 ;; Alias for :cmade-execute.
 (define (cmade-run . args)
   (cmade-run-action args))
+
+;;; ---------------------------------------------------------------------------
+;;; Dependency links
+;;; ---------------------------------------------------------------------------
+
+(define (cmade-document-for-file path)
+  (define canonical (canonicalize-path path))
+  (let loop ([doc-ids (editor-all-documents)])
+    (cond
+      [(null? doc-ids) #f]
+      [else
+       (define doc-id (car doc-ids))
+       (define doc-path (editor-document->path doc-id))
+       (if (and (string? doc-path)
+                (equal? (canonicalize-path doc-path) canonical))
+           doc-id
+           (loop (cdr doc-ids)))])))
+
+(define (cmade-write-link! cmake-file root name block)
+  (define doc-id (cmade-document-for-file cmake-file))
+  (when (and doc-id (editor-document-dirty? doc-id))
+    (error! "CMakeLists.txt has unsaved changes; save it before :cmade-link"))
+  (cmade-apply-link! cmake-file name block)
+  (when doc-id
+    (editor-document-reload doc-id))
+  (set-status! (string-append "cmade: linked " name " in "
+                              (file-name root) "/CMakeLists.txt")))
+
+(define cmade-link-usage
+  "usage: :cmade-link <name> <include-path> <lib-name>, or :cmade-link <pkg-config-package>")
+
+;;@doc
+;; Append or replace a dependency-link block in the project's CMakeLists.txt.
+;;
+;;   :cmade-link <name> <include-path> <lib-name>
+;;   :cmade-link <pkg-config-package>
+;;
+;; The first form writes target_include_directories() and
+;; target_link_libraries() for ${PROJECT_NAME}. The second form checks
+;; `pkg-config --exists <name>` and writes find_package(PkgConfig) /
+;; pkg_check_modules() linking PkgConfig::<name>. Re-running with the same
+;; <name> replaces its existing cmade-link block.
+(define (cmade-link . args)
+  (with-handler
+   (lambda (err)
+     (set-error! (string-append "cmade-link: " (to-string err))))
+   (define arg-count (length args))
+   (define root (cmade-resolve-project))
+   (define cmake-file (cmade-join root "CMakeLists.txt"))
+   (cond
+     [(= arg-count 1)
+      (define name (trim (car args)))
+      (unless (cmade-valid-link-name? name)
+        (error! (string-append
+                 "invalid link name: " name
+                 " (expected letters, digits, _, -, . or +, not starting with punctuation)")))
+      (unless (cmade-pkg-config-exists? name)
+        (error! (string-append
+                 "no pkg-config package named '" name
+                 "' (pass <name> <include-path> <lib-name> to link manually)")))
+      (cmade-write-link! cmake-file root name
+                         (cmade-pkgconfig-link-block name))]
+     [(= arg-count 3)
+      (define name (trim (car args)))
+      (define include-path (trim (car (cdr args))))
+      (define lib-name (trim (car (cddr args))))
+      (cmade-write-link! cmake-file root name
+                         (cmade-manual-link-block name include-path lib-name))]
+     [else
+      (error! cmade-link-usage)])))

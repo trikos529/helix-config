@@ -1,7 +1,7 @@
 # cmade — a CMake project generator and runner for Helix (Steel)
 
 A small Helix plugin written in [Steel](https://github.com/mattwparas/steel)
-that scaffolds, builds and runs CMake C++ projects.
+that scaffolds, links, builds and runs CMake C++ projects.
 
 ## Usage
 
@@ -11,6 +11,9 @@ From Helix:
 :cmade <name> <executable|library>    " create a project
 :cmade <name>                         " prompts for the type
 :cmade                                " prompts for name and type
+
+:cmade-link <name> <include-path> <lib-name>  " add/replace a dependency link
+:cmade-link <pkg-config-package>             " add/replace a pkg-config link
 
 :cmade-build [project-dir]            " configure and build
 :cmade-execute [args...]              " run the built executable
@@ -49,6 +52,57 @@ creates `~/Projects/myapp`.
 
 If the target folder already contains a `CMakeLists.txt`, the command refuses
 to overwrite it.
+
+## Linking dependencies
+
+`:cmade-link` finds the nearest `CMakeLists.txt` using the same lookup as
+`:cmade-build` (focused file's directory first, then Helix's working directory,
+walking up) and appends a delimited dependency block to it:
+
+```text
+:cmade-link THORVG /usr/include/thorvg-1 thorvg-1
+```
+
+writes:
+
+```cmake
+# --- cmade-link: THORVG ---
+target_include_directories(${PROJECT_NAME} PRIVATE /usr/include/thorvg-1)
+target_link_libraries(${PROJECT_NAME} PRIVATE thorvg-1)
+# --- end cmade-link: THORVG ---
+```
+
+`<name>` may contain letters, digits, `_`, `-`, `.` and `+` (and must not
+start with punctuation), so pkg-config package names such as
+`tracker-sparql-3.0` work. Re-running with the same `<name>` replaces that
+block in place instead of adding a duplicate; blocks with other names are
+left untouched. The include path and library name are CMake-quoted when they
+contain spaces or special characters.
+
+With only one argument, cmade checks `pkg-config --exists <name>` and emits a
+pkg-config block when the package is available:
+
+```text
+:cmade-link THORVG
+```
+
+produces:
+
+```cmake
+# --- cmade-link: THORVG ---
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(THORVG REQUIRED IMPORTED_TARGET THORVG)
+target_link_libraries(${PROJECT_NAME} PRIVATE PkgConfig::THORVG)
+# --- end cmade-link: THORVG ---
+```
+
+If `pkg-config` does not know the package, the command reports an error and
+leaves `CMakeLists.txt` unchanged. The three-argument form links manually
+without running `pkg-config`.
+
+Success is reported in Helix's status line. If `CMakeLists.txt` is open in
+Helix, it is reloaded after writing; save any unsaved changes to it first, or
+the command refuses to overwrite them.
 
 ## Building
 
@@ -141,7 +195,7 @@ The plugin lives here and is linked into the Helix config:
 
 ```scheme
 (require "cmade.scm")
-(provide cmade cmade-build cmade-execute cmade-run)
+(provide cmade cmade-build cmade-execute cmade-run cmade-link)
 ```
 
 Restart Helix (or run `:config-reload`) after changing the plugin.
@@ -150,8 +204,8 @@ Restart Helix (or run `:config-reload`) after changing the plugin.
 
 - `cmade.scm` — Helix commands/prompts. Depends on the Helix Steel APIs.
 - `cmade-core.scm` — pure Steel project scaffolding plus the CMakeLists.txt
-  reader and build/execute command builders. It can be tested outside Helix
-  with the `steel` CLI:
+  reader, dependency-link writer and build/execute command builders. It can
+  be tested outside Helix with the `steel` CLI:
 
   ```sh
   steel ~/.config/cmade/cmade-core.scm

@@ -12,4 +12,5 @@
          cmade
          cmade-build
          cmade-execute
-         cmade-run)
+         cmade-run
+         cmade-link)

@@ -6,12 +6,14 @@
 
 (require-builtin steel/filesystem)
 (require-builtin steel/ports)
+(require-builtin steel/process)
 
 (provide cmade-valid-name?
          cmade-normalize-type
          cmade-cmake-lists
          cmade-create-project!
          cmade-shell-quote
+         cmade-join
          cmade-expand-home
          cmade-absolute-path
          cmade-find-project-root
@@ -21,7 +23,17 @@
          cmade-build-command
          cmade-executable-candidates
          cmade-find-executable
-         cmade-execute-command)
+         cmade-execute-command
+         cmade-valid-link-name?
+         cmade-valid-link-value?
+         cmade-cmake-quote
+         cmade-link-start-marker
+         cmade-link-end-marker
+         cmade-manual-link-block
+         cmade-pkgconfig-link-block
+         cmade-upsert-link-block
+         cmade-apply-link!
+         cmade-pkg-config-exists?)
 
 ;;; ---------------------------------------------------------------------------
 ;;; Validation / normalization
@@ -461,6 +473,177 @@
    "cd " (cmade-shell-quote root)
    " && " (cmade-shell-quote executable) quoted-args " 2>&1"
    " || { code=$?; printf '\\n[cmade] program exited with status %s\\n' \"$code\"; }"))
+
+;;; ---------------------------------------------------------------------------
+;;; Dependency links (cmade-link)
+;;; ---------------------------------------------------------------------------
+
+;; Names are used as CMake/pkg-config variable prefixes and in marker lines.
+;; Keep letters, digits, _, -, . and + so real pkg-config package names like
+;; tracker-sparql-3.0 or gtk+-3.0 work.
+(define (cmade-link-name-char? c)
+  (or (cmade-cmake-ident-char? c)
+      (char=? c #\-)
+      (char=? c #\.)
+      (char=? c #\+)))
+
+(define (cmade-valid-link-name? name)
+  (and (string? name)
+       (> (string-length name) 0)
+       (cmade-cmake-ident-char? (string-ref name 0))
+       (let loop ([i 1])
+         (cond
+           [(>= i (string-length name)) #t]
+           [(cmade-link-name-char? (string-ref name i)) (loop (+ i 1))]
+           [else #f]))))
+
+(define (cmade-has-newline? value)
+  (let loop ([chars (string->list value)])
+    (cond
+      [(null? chars) #f]
+      [(or (char=? (car chars) #\newline)
+           (char=? (car chars) #\return))
+       #t]
+      [else (loop (cdr chars))])))
+
+;; Include paths and library names must not be empty or inject new lines into
+;; the delimited block.
+(define (cmade-valid-link-value? value)
+  (and (string? value)
+       (> (string-length value) 0)
+       (not (cmade-has-newline? value))))
+
+(define (cmade-cmake-token-char? c)
+  (not (or (cmade-cmake-ws? c)
+           (char=? c #\")
+           (char=? c #\\)
+           (char=? c #\#)
+           (char=? c #\()
+           (char=? c #\))
+           (char=? c #\;))))
+
+(define (cmade-cmake-safe-token? value)
+  (let loop ([chars (string->list value)])
+    (cond
+      [(null? chars) #t]
+      [(cmade-cmake-token-char? (car chars)) (loop (cdr chars))]
+      [else #f])))
+
+;; Quote an argument only when CMake needs it, so simple values stay readable.
+(define (cmade-cmake-quote value)
+  (if (cmade-cmake-safe-token? value)
+      value
+      (string-append
+       "\""
+       (string-replace
+        (string-replace value "\\" "\\\\")
+        "\""
+        "\\\"")
+       "\"")))
+
+(define (cmade-link-start-marker name)
+  (string-append "# --- cmade-link: " name " ---"))
+
+(define (cmade-link-end-marker name)
+  (string-append "# --- end cmade-link: " name " ---"))
+
+(define (cmade-manual-link-block name include-path lib-name)
+  (unless (cmade-valid-link-name? name)
+    (error! (string-append "invalid cmade-link name: " (to-string name)
+                           " (expected letters, digits, _, -, . or +, not starting with punctuation)")))
+  (unless (cmade-valid-link-value? include-path)
+    (error! "cmade-link include path must be non-empty and single-line"))
+  (unless (cmade-valid-link-value? lib-name)
+    (error! "cmade-link library name must be non-empty and single-line"))
+  (string-append
+   (cmade-link-start-marker name) "\n"
+   "target_include_directories(${PROJECT_NAME} PRIVATE "
+   (cmade-cmake-quote include-path) ")\n"
+   "target_link_libraries(${PROJECT_NAME} PRIVATE "
+   (cmade-cmake-quote lib-name) ")\n"
+   (cmade-link-end-marker name) "\n"))
+
+(define (cmade-pkgconfig-link-block name)
+  (unless (cmade-valid-link-name? name)
+    (error! (string-append "invalid cmade-link name: " (to-string name)
+                           " (expected letters, digits, _, -, . or +, not starting with punctuation)")))
+  (string-append
+   (cmade-link-start-marker name) "\n"
+   "find_package(PkgConfig REQUIRED)\n"
+   "pkg_check_modules(" name " REQUIRED IMPORTED_TARGET " name ")\n"
+   "target_link_libraries(${PROJECT_NAME} PRIVATE PkgConfig::" name ")\n"
+   (cmade-link-end-marker name) "\n"))
+
+;; Split text into lines without the sentinel empty line that follows a final
+;; newline; cmade-join-lines rejoins them and optionally adds a final newline.
+(define (cmade-text-lines text)
+  (define raw (split-many text "\n"))
+  (define reversed (reverse raw))
+  (if (and (pair? reversed) (equal? (car reversed) ""))
+      (reverse (cdr reversed))
+      raw))
+
+(define (cmade-join-lines lines trailing-newline?)
+  (define body (string-join lines "\n"))
+  (if trailing-newline? (string-append body "\n") body))
+
+(define (cmade-skip-existing-block lines end-marker)
+  (cond
+    [(null? lines)
+     (error! (string-append "found unterminated cmade-link block (missing '"
+                            end-marker "')"))]
+    [(equal? (trim (car lines)) end-marker) (cdr lines)]
+    [else (cmade-skip-existing-block (cdr lines) end-marker)]))
+
+;; Replace every existing block for NAME with BLOCK (inserting BLOCK at the
+;; first old block's position), or append it at the end when none exists.
+(define (cmade-upsert-link-block text name block)
+  (define start-marker (cmade-link-start-marker name))
+  (define end-marker (cmade-link-end-marker name))
+  (define block-lines (cmade-text-lines block))
+  (define input-lines (cmade-text-lines text))
+  (define output-lines
+    (let loop ([lines input-lines] [acc '()] [inserted? #f])
+      (cond
+        [(null? lines)
+         (if inserted?
+             (reverse acc)
+             (let ([base (reverse acc)])
+               (append
+                (if (and (pair? base)
+                         (not (equal? (trim (car (reverse base))) "")))
+                    (append base (list ""))
+                    base)
+                block-lines)))]
+        [(equal? (trim (car lines)) start-marker)
+         (let ([rest (cmade-skip-existing-block (cdr lines) end-marker)])
+           (if inserted?
+               ;; Dropping a duplicate: also fold away the blank separator
+               ;; that immediately preceded it so just one copy remains cleanly.
+               (loop rest
+                     (if (and (pair? acc) (equal? (trim (car acc)) ""))
+                         (cdr acc)
+                         acc)
+                     #t)
+               (loop rest (append (reverse block-lines) acc) #t)))]
+        [else
+         (loop (cdr lines) (cons (car lines) acc) inserted?)])))
+  ;; Blocks end in a newline, so files written by cmade-link always do too.
+  (cmade-join-lines output-lines #t))
+
+(define (cmade-apply-link! cmake-file name block)
+  (define text (cmade-read-file cmake-file))
+  (define updated (cmade-upsert-link-block text name block))
+  (cmade-write-file! cmake-file updated)
+  updated)
+
+(define (cmade-pkg-config-exists? name)
+  (define spawned
+    (spawn-process (command "pkg-config" (list "--exists" name))))
+  (and (Ok? spawned)
+       (let ([status (wait (Ok->value spawned))])
+         (and (Ok? status)
+              (= (Ok->value status) 0)))))
 
 ;;; ---------------------------------------------------------------------------
 ;;; Entry point

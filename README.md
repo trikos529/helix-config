@@ -18,8 +18,8 @@ helix/                 -> ~/.config/helix
     └── custom.toml    a spare theme (not enabled)
 
 cmade/                 -> ~/.config/cmade
-├── cmade.scm          :cmade, :cmade-build, :cmade-execute / :cmade-run
-├── cmade-core.scm     pure-Steel scaffolding and build/run helpers
+├── cmade.scm          :cmade, :cmade-link, :cmade-build, :cmade-execute / :cmade-run
+├── cmade-core.scm     pure-Steel scaffolding, link and build/run helpers
 └── README.md          cmade documentation
 
 snippets/              -> ~/.config/snippets
@@ -52,6 +52,7 @@ current user.
 
 - Helix with Steel support (`helix-steel-git`), so `.scm` plugins load.
 - `cmake` and a C++ compiler for `:cmade-build` / `:cmade-execute`.
+- `pkg-config` for the single-argument `:cmade-link <package>` form (optional).
 - `python3` 3.11 or newer (the snippet server uses `tomllib`).
 - `clangd` for C++ completions (optional).
 - `lazygit` for the `C-g` keymap (optional).
@@ -90,6 +91,9 @@ From Helix:
 :cmade <name>
 :cmade
 
+:cmade-link <name> <include-path> <lib-name>
+:cmade-link <pkg-config-package>
+
 :cmade-build [project-dir]
 :cmade-execute [args...]
 :cmade-run [args...]
@@ -97,6 +101,11 @@ From Helix:
 
 `:cmade` creates a CMake project with `CMakeLists.txt`, `build/`, `src/`,
 `dep/` and `assets/`.
+
+`:cmade-link` appends a delimited dependency block to the nearest
+`CMakeLists.txt`, or replaces its existing block when run again with the same
+`<name>`. With only `<name>`, it checks `pkg-config --exists <name>` and emits
+a `pkg_check_modules` block instead.
 
 `:cmade-build` finds the nearest `CMakeLists.txt` (from the focused file, then
 Helix's working directory), configures `build/` and runs
