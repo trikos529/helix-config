@@ -9,6 +9,8 @@
 ;;   :cmade                     ; prompts for name and type
 ;;
 ;;   :cmade-build [project-dir]
+;;   :cmade-build-android [project-dir] [--abi ABI[,ABI...]] [--api LEVEL]
+;;                        [--release] [--stl STL]
 ;;   :cmade-execute [args...]
 ;;   :cmade-link <name> <include-path> <lib-name>
 ;;   :cmade-link <pkg-config-package>
@@ -25,6 +27,7 @@
 
 (provide cmade
          cmade-build
+         cmade-build-android
          cmade-execute
          cmade-run
          cmade-link)
@@ -95,18 +98,25 @@
       (cmade-find-project-root (cmade-current-dir))
       (error! "no CMakeLists.txt found above the current file or Helix's working directory")))
 
+(define (cmade-resolve-project-arg arg)
+  (let* ([expanded (cmade-expand-home arg (cmade-home))]
+         [absolute (cmade-absolute-path (cmade-current-dir) expanded)])
+    (unless (path-exists? absolute)
+      (error! (string-append "path does not exist: " absolute)))
+    (or (cmade-find-project-root absolute)
+        (error! (string-append "no CMakeLists.txt found for " arg)))))
+
 (define (cmade-resolve-build-project args)
   (if (null? args)
       (cmade-resolve-project)
       (if (null? (cdr args))
-          (let* ([arg (trim (car args))]
-                 [expanded (cmade-expand-home arg (cmade-home))]
-                 [absolute (cmade-absolute-path (cmade-current-dir) expanded)])
-            (unless (path-exists? absolute)
-              (error! (string-append "path does not exist: " absolute)))
-            (or (cmade-find-project-root absolute)
-                (error! (string-append "no CMakeLists.txt found for " arg))))
+          (cmade-resolve-project-arg (trim (car args)))
           (error! "usage: :cmade-build [project-dir]"))))
+
+(define (cmade-resolve-android-project project-dir)
+  (if project-dir
+      (cmade-resolve-project-arg project-dir)
+      (cmade-resolve-project)))
 
 ;;@doc
 ;; Configure and build a CMake project. Build output is shown in the shell
@@ -124,6 +134,38 @@
    (define root (cmade-resolve-build-project args))
    (define command (cmade-build-command root))
    (set-status! (string-append "cmade: building " (file-name root) "..."))
+   (helix.run-shell-command command)))
+
+;;@doc
+;; Cross-compile the current CMake project for Android with the NDK toolchain.
+;;
+;;   :cmade-build-android [project-dir] [--abi ABI[,ABI...]] [--api LEVEL]
+;;                        [--release] [--stl STL]
+;;
+;; Defaults to arm64-v8a, android-24 and a Debug build. Each selected ABI is
+;; configured and built in <project>/build-android/<abi>. The NDK is found
+;; from ANDROID_NDK_HOME, ANDROID_NDK_ROOT, ANDROID_HOME / ANDROID_SDK_ROOT,
+;; or common SDK locations under the home directory and /opt, /usr/local.
+(define (cmade-build-android . args)
+  (with-handler
+   (lambda (err)
+     (set-error! (string-append "cmade-build-android: " (to-string err))))
+   (define parsed (cmade-parse-android-build-args args))
+   (define project-dir (list-ref parsed 0))
+   (define abis (list-ref parsed 1))
+   (define api (list-ref parsed 2))
+   (define build-type (list-ref parsed 3))
+   (define stl (list-ref parsed 4))
+   (define root (cmade-resolve-android-project project-dir))
+   (define toolchain
+     (or (cmade-find-android-ndk-toolchain (cmade-home))
+         (error! (string-append
+                  "no Android NDK toolchain found (set ANDROID_NDK_HOME to an "
+                  "installed NDK, or install an NDK under ANDROID_HOME/ndk)"))))
+   (define command
+     (cmade-android-build-command root toolchain abis api build-type stl))
+   (set-status! (string-append "cmade: building " (file-name root)
+                               " for Android (" (string-join abis ", ") ")..."))
    (helix.run-shell-command command)))
 
 (define (cmade-run-action args)

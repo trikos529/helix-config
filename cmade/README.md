@@ -16,6 +16,8 @@ From Helix:
 :cmade-link <pkg-config-package>             " add/replace a pkg-config link
 
 :cmade-build [project-dir]            " configure and build
+:cmade-build-android [project-dir] [--abi ABI[,ABI...]] [--api LEVEL]
+                      [--release] [--stl STL]  " cross-compile with the NDK
 :cmade-execute [args...]              " run the built executable
 :cmade-run [args...]                  " alias for :cmade-execute
 ```
@@ -131,6 +133,68 @@ errors are included there too; a failed build ends with a line such as:
 [cmade] build failed (exit 2)
 ```
 
+## Building for Android (NDK)
+
+`:cmade-build-android` cross-compiles the current CMake project with the
+Android NDK toolchain:
+
+```text
+:cmade-build-android
+:cmade-build-android ~/Projects/NodecodeDev
+:cmade-build-android --abi arm64-v8a,armeabi-v7a --api 24 --release
+:cmade-build-android --stl c++_shared
+```
+
+Options:
+
+- `--abi ABI[,ABI...]` — one or more of `arm64-v8a`, `armeabi-v7a`, `x86`,
+  `x86_64`, `riscv64`. Defaults to `arm64-v8a`.
+- `--api LEVEL` — Android API level, written as `24` or `android-24`. Defaults
+  to `android-24`.
+- `--release` — build with `CMAKE_BUILD_TYPE=Release` (default is `Debug`;
+  `--debug` switches back if both are given).
+- `--stl STL` — pass `ANDROID_STL=<STL>`, for example `c++_shared` or
+  `c++_static`. When omitted the NDK default is used.
+
+The `--abi=...`, `--api=...` and `--stl=...` spellings also work, and the
+optional project directory may appear before or after the options. Project
+lookup is the same as `:cmade-build`.
+
+The NDK is discovered automatically, in this order:
+
+1. `ANDROID_NDK_HOME`, `ANDROID_NDK_ROOT` or `ANDROID_NDK` — either an NDK
+   directory or a direct path to `build/cmake/android.toolchain.cmake`.
+2. An SDK directory from `ANDROID_HOME` or `ANDROID_SDK_ROOT`, then
+   `~/Android/Sdk`, `~/Android/sdk`, `~/Library/Android/sdk`,
+   `~/.local/share/android-sdk`, `/opt/android-sdk`,
+   `/usr/local/android-sdk` and `/usr/lib/android-sdk`. The newest version
+   directory under `<sdk>/ndk/` is selected (falling back to
+   `<sdk>/ndk-bundle`).
+
+For each selected ABI it configures and builds in
+`<project>/build-android/<abi>/`:
+
+```sh
+cmake -S <project> -B <project>/build-android/<abi> \
+  -DCMAKE_TOOLCHAIN_FILE=<ndk>/build/cmake/android.toolchain.cmake \
+  -DANDROID_ABI=<abi> \
+  -DANDROID_PLATFORM=android-<LEVEL> \
+  -DCMAKE_BUILD_TYPE=<Debug|Release> \
+  [-DANDROID_STL=<STL>]
+cmake --build <project>/build-android/<abi> --parallel
+```
+
+Output is shown in Helix's shell popup, including compiler errors and a
+failure marker such as `[cmade] android build failed (exit 2)`. Multiple ABIs
+are built one after another and stop at the first failure. If no NDK is
+found, the command reports that immediately and leaves the project untouched.
+
+This command builds native Android executables or libraries with CMake and
+the NDK; it does not create an APK/AAB or run Gradle. Use `./gradlew` for
+Gradle-based Android apps, or copy built `.so` files into an app's
+`jniLibs/<abi>/` when needed. Android NDK is required (optional for the other
+cmade commands).
+
 ## Executing
 
 ```text
@@ -195,7 +259,7 @@ The plugin lives here and is linked into the Helix config:
 
 ```scheme
 (require "cmade.scm")
-(provide cmade cmade-build cmade-execute cmade-run cmade-link)
+(provide cmade cmade-build cmade-build-android cmade-execute cmade-run cmade-link)
 ```
 
 Restart Helix (or run `:config-reload`) after changing the plugin.

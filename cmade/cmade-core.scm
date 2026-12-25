@@ -24,6 +24,13 @@
          cmade-executable-candidates
          cmade-find-executable
          cmade-execute-command
+         cmade-valid-android-abi?
+         cmade-android-abis
+         cmade-normalize-android-api
+         cmade-parse-android-build-args
+         cmade-resolve-ndk-toolchain
+         cmade-find-android-ndk-toolchain
+         cmade-android-build-command
          cmade-valid-link-name?
          cmade-valid-link-value?
          cmade-cmake-quote
@@ -473,6 +480,300 @@
    "cd " (cmade-shell-quote root)
    " && " (cmade-shell-quote executable) quoted-args " 2>&1"
    " || { code=$?; printf '\\n[cmade] program exited with status %s\\n' \"$code\"; }"))
+
+;;; ---------------------------------------------------------------------------
+;;; Android NDK builds (cmade-build-android)
+;;; ---------------------------------------------------------------------------
+
+(define cmade-android-abis
+  '("arm64-v8a" "armeabi-v7a" "x86" "x86_64" "riscv64"))
+
+(define (cmade-valid-android-abi? abi)
+  (and (string? abi)
+       (if (member abi cmade-android-abis) #t #f)))
+
+(define (cmade-all-digits? value)
+  (and (string? value)
+       (> (string-length value) 0)
+       (let loop ([chars (string->list value)])
+         (cond
+           [(null? chars) #t]
+           [(char-digit? (car chars)) (loop (cdr chars))]
+           [else #f]))))
+
+;; Accept either "24" or "android-24" and return the canonical form.
+(define (cmade-normalize-android-api value)
+  (unless (string? value)
+    (error! "Android API level must be a number such as 24 or android-24"))
+  (define trimmed (trim value))
+  (define digits
+    (if (starts-with? trimmed "android-")
+        (substring trimmed 8 (string-length trimmed))
+        trimmed))
+  (if (and (cmade-all-digits? digits)
+           (> (string->int digits) 0))
+      (string-append "android-" digits)
+      (error! (string-append "invalid Android API level: " (to-string value)
+                             " (expected e.g. 24 or android-24)"))))
+
+;; STL token values like c++_shared / c++_static.
+(define (cmade-valid-android-stl? value)
+  (and (string? value)
+       (> (string-length value) 0)
+       (let loop ([chars (string->list value)])
+         (cond
+           [(null? chars) #t]
+           [(or (cmade-cmake-ident-char? (car chars))
+                (char=? (car chars) #\+)
+                (char=? (car chars) #\-)
+                (char=? (car chars) #\.))
+            (loop (cdr chars))]
+           [else #f]))))
+
+(define (cmade-parse-android-abi-list spec current)
+  (define trimmed (trim spec))
+  (when (equal? trimmed "")
+    (error! "Android ABI list cannot be empty"))
+  (let loop ([items (split-many trimmed ",")] [acc current])
+    (cond
+      [(null? items) acc]
+      [else
+       (define abi (trim (car items)))
+       (unless (cmade-valid-android-abi? abi)
+         (error! (string-append
+                  "unknown Android ABI: " abi
+                  " (supported: " (string-join cmade-android-abis ", ") ")")))
+       (loop (cdr items)
+             (if (member abi acc) acc (append acc (list abi))))])))
+
+(define (cmade-parse-android-api-option value)
+  (cmade-normalize-android-api value))
+
+(define (cmade-parse-android-stl-option value)
+  (define stl (trim value))
+  (unless (cmade-valid-android-stl? stl)
+    (error! (string-append "invalid Android STL: " (to-string value)
+                           " (expected e.g. c++_shared or c++_static)")))
+  stl)
+
+;; Parse arguments for :cmade-build-android:
+;;   [project-dir] [--abi ABI[,ABI...]] [--api LEVEL] [--release] [--stl STL]
+;; Returns (project-dir-or-#f abis api build-type stl-or-#f).
+(define (cmade-parse-android-build-args args)
+  (let loop ([rest args]
+             [project-dir #f]
+             [abis '()]
+             [api "android-24"]
+             [build-type "Debug"]
+             [stl #f])
+    (cond
+      [(null? rest)
+       (list project-dir
+             (if (null? abis) (list "arm64-v8a") abis)
+             api
+             build-type
+             stl)]
+      [else
+       (define arg (trim (car rest)))
+       (cond
+         [(equal? arg "--release")
+          (loop (cdr rest) project-dir abis api "Release" stl)]
+         [(equal? arg "--debug")
+          (loop (cdr rest) project-dir abis api "Debug" stl)]
+         [(or (equal? arg "--abi") (equal? arg "--api") (equal? arg "--stl"))
+          (if (null? (cdr rest))
+              (error! (string-append arg " requires a value"))
+              (let ([value (car (cdr rest))]
+                    [next (cdr (cdr rest))])
+                (cond
+                  [(equal? arg "--abi")
+                   (loop next project-dir
+                         (cmade-parse-android-abi-list value abis)
+                         api build-type stl)]
+                  [(equal? arg "--api")
+                   (loop next project-dir abis
+                         (cmade-parse-android-api-option value)
+                         build-type stl)]
+                  [else
+                   (loop next project-dir abis api build-type
+                         (cmade-parse-android-stl-option value))])))]
+         [(starts-with? arg "--abi=")
+          (loop (cdr rest) project-dir
+                (cmade-parse-android-abi-list
+                 (substring arg 6 (string-length arg)) abis)
+                api build-type stl)]
+         [(starts-with? arg "--api=")
+          (loop (cdr rest) project-dir abis
+                (cmade-parse-android-api-option
+                 (substring arg 6 (string-length arg)))
+                build-type stl)]
+         [(starts-with? arg "--stl=")
+          (loop (cdr rest) project-dir abis api build-type
+                (cmade-parse-android-stl-option
+                 (substring arg 6 (string-length arg))))]
+         [(starts-with? arg "-")
+          (error! (string-append "unknown option: " arg))]
+         [else
+          (if project-dir
+              (error! (string-append "unexpected extra argument: " arg))
+              (if (equal? arg "")
+                  (error! "project directory cannot be empty")
+                  (loop (cdr rest) arg abis api build-type stl)))])])))
+
+;;; NDK discovery
+
+(define (cmade-env-value name)
+  (define result (maybe-get-env-var name))
+  (if (Ok? result) (trim (Ok->value result)) ""))
+
+(define (cmade-ndk-toolchain-in-dir dir)
+  (define toolchain (cmade-join dir "build/cmake/android.toolchain.cmake"))
+  (if (is-file? toolchain) (canonicalize-path toolchain) #f))
+
+;; CANDIDATE may be an NDK root directory or the toolchain file itself.
+(define (cmade-resolve-ndk-toolchain candidate)
+  (cond
+    [(or (not (string? candidate)) (equal? (trim candidate) "")) #f]
+    [else
+     (define path (trim candidate))
+     (cond
+       [(is-file? path)
+        (if (equal? (file-name path) "android.toolchain.cmake")
+            (canonicalize-path path)
+            #f)]
+       [(is-dir? path) (cmade-ndk-toolchain-in-dir path)]
+       [else #f])]))
+
+(define (cmade-compare-version-segment a b)
+  (if (and (cmade-all-digits? a) (cmade-all-digits? b))
+      (- (string->int a) (string->int b))
+      (cond
+        [(string<? a b) -1]
+        [(string=? a b) 0]
+        [else 1])))
+
+(define (cmade-version-compare a b)
+  (let loop ([as (split-many a ".")] [bs (split-many b ".")])
+    (cond
+      [(and (null? as) (null? bs)) 0]
+      [(null? as) -1]
+      [(null? bs) 1]
+      [else
+       (define diff (cmade-compare-version-segment (car as) (car bs)))
+       (if (= diff 0) (loop (cdr as) (cdr bs)) diff)])))
+
+(define (cmade-version>? a b)
+  (> (cmade-version-compare a b) 0))
+
+(define (cmade-sort-version-dirs dirs)
+  (define (insert dir sorted)
+    (cond
+      [(null? sorted) (list dir)]
+      [(cmade-version>? (file-name dir) (file-name (car sorted)))
+       (cons dir sorted)]
+      [else (cons (car sorted) (insert dir (cdr sorted)))]))
+  (let loop ([remaining dirs] [sorted '()])
+    (if (null? remaining)
+        sorted
+        (loop (cdr remaining) (insert (car remaining) sorted)))))
+
+(define (cmade-latest-ndk-toolchain-in-sdk sdk-dir)
+  (define ndk-dir (cmade-join sdk-dir "ndk"))
+  (define version-dirs
+    (if (not (is-dir? ndk-dir))
+        '()
+        (let loop ([entries (read-dir ndk-dir)] [acc '()])
+          (cond
+            [(null? entries) acc]
+            [(and (is-dir? (car entries))
+                  (cmade-ndk-toolchain-in-dir (car entries)))
+             (loop (cdr entries) (cons (car entries) acc))]
+            [else (loop (cdr entries) acc)]))))
+  (if (pair? version-dirs)
+      (cmade-ndk-toolchain-in-dir (car (cmade-sort-version-dirs version-dirs)))
+      (let ([bundle (cmade-resolve-ndk-toolchain (cmade-join sdk-dir "ndk-bundle"))])
+        (if bundle bundle (cmade-resolve-ndk-toolchain sdk-dir)))))
+
+(define (cmade-android-sdk-roots home)
+  (define (env-root name)
+    (define value (cmade-env-value name))
+    (if (equal? value "")
+        #f
+        (cmade-expand-home value home)))
+  (define env-roots
+    (let loop ([candidates (list (env-root "ANDROID_HOME")
+                                 (env-root "ANDROID_SDK_ROOT"))]
+               [acc '()])
+      (cond
+        [(null? candidates) (reverse acc)]
+        [(or (not (car candidates)) (member (car candidates) acc))
+         (loop (cdr candidates) acc)]
+        [else (loop (cdr candidates) (cons (car candidates) acc))])))
+  (define home-roots
+    (if (equal? home "")
+        '()
+        (list (cmade-join home "Android/Sdk")
+              (cmade-join home "Android/sdk")
+              (cmade-join home "Library/Android/sdk")
+              (cmade-join home ".local/share/android-sdk"))))
+  (append env-roots home-roots
+          (list "/opt/android-sdk" "/usr/local/android-sdk"
+                "/usr/lib/android-sdk")))
+
+;; Returns the absolute path of android.toolchain.cmake, or #f.
+(define (cmade-find-android-ndk-toolchain home)
+  (define (from-env name)
+    (define value (cmade-env-value name))
+    (if (equal? value "")
+        #f
+        (cmade-resolve-ndk-toolchain (cmade-expand-home value home))))
+  (or (from-env "ANDROID_NDK_HOME")
+      (from-env "ANDROID_NDK_ROOT")
+      (from-env "ANDROID_NDK")
+      (let loop ([roots (cmade-android-sdk-roots home)])
+        (cond
+          [(null? roots) #f]
+          [else
+           (define found (cmade-latest-ndk-toolchain-in-sdk (car roots)))
+           (if found found (loop (cdr roots)))]))))
+
+;;; Android build command construction
+
+(define (cmade-android-abi-build-step root toolchain abi api build-type stl)
+  (define build-dir (cmade-join root (string-append "build-android/" abi)))
+  (string-append
+   "echo " (cmade-shell-quote
+            (string-append "[cmade] Android build: " abi
+                           " (" api ", " build-type
+                           (if stl (string-append ", STL " stl) "") ")"))
+   " && cmake -S " (cmade-shell-quote root)
+   " -B " (cmade-shell-quote build-dir)
+   " " (cmade-shell-quote (string-append "-DCMAKE_TOOLCHAIN_FILE=" toolchain))
+   " " (cmade-shell-quote (string-append "-DANDROID_ABI=" abi))
+   " " (cmade-shell-quote (string-append "-DANDROID_PLATFORM=" api))
+   " " (cmade-shell-quote (string-append "-DCMAKE_BUILD_TYPE=" build-type))
+   (if stl
+       (string-append " " (cmade-shell-quote (string-append "-DANDROID_STL=" stl)))
+       "")
+   " && cmake --build " (cmade-shell-quote build-dir) " --parallel"))
+
+(define (cmade-android-build-command root toolchain abis api build-type stl)
+  (unless (is-file? (cmade-join root "CMakeLists.txt"))
+    (error! (string-append "no CMakeLists.txt found in " root)))
+  (unless (is-file? toolchain)
+    (error! (string-append "Android NDK toolchain not found: " (to-string toolchain))))
+  (unless (pair? abis)
+    (error! "no Android ABI selected"))
+  (string-append
+   "{ "
+   (string-join
+    (map (lambda (abi)
+           (unless (cmade-valid-android-abi? abi)
+             (error! (string-append "unknown Android ABI: " (to-string abi))))
+           (cmade-android-abi-build-step root toolchain abi api build-type stl))
+         abis)
+    " && ")
+   "; } 2>&1 || { code=$?; printf '\\n[cmade] android build failed (exit %s)\\n' \"$code\"; }"))
 
 ;;; ---------------------------------------------------------------------------
 ;;; Dependency links (cmade-link)

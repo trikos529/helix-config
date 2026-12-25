@@ -18,7 +18,7 @@ helix/                 -> ~/.config/helix
     └── custom.toml    a spare theme (not enabled)
 
 cmade/                 -> ~/.config/cmade
-├── cmade.scm          :cmade, :cmade-link, :cmade-build, :cmade-execute / :cmade-run
+├── cmade.scm          :cmade, :cmade-link, :cmade-build, :cmade-build-android, :cmade-execute / :cmade-run
 ├── cmade-core.scm     pure-Steel scaffolding, link and build/run helpers
 └── README.md          cmade documentation
 
@@ -52,6 +52,7 @@ current user.
 
 - Helix with Steel support (`helix-steel-git`), so `.scm` plugins load.
 - `cmake` and a C++ compiler for `:cmade-build` / `:cmade-execute`.
+- Android NDK and `cmake` for `:cmade-build-android` (optional).
 - `pkg-config` for the single-argument `:cmade-link <package>` form (optional).
 - `python3` 3.11 or newer (the snippet server uses `tomllib`).
 - `clangd` for C++ completions (optional).
@@ -95,6 +96,8 @@ From Helix:
 :cmade-link <pkg-config-package>
 
 :cmade-build [project-dir]
+:cmade-build-android [project-dir] [--abi ABI[,ABI...]] [--api LEVEL]
+                      [--release] [--stl STL]
 :cmade-execute [args...]
 :cmade-run [args...]
 ```
@@ -111,6 +114,13 @@ a `pkg_check_modules` block instead.
 Helix's working directory), configures `build/` and runs
 `cmake --build build --parallel`. The output, including compiler errors, is
 shown in Helix's shell popup.
+
+`:cmade-build-android` cross-compiles the project with the Android NDK
+toolchain into `build-android/<abi>/`. It defaults to `arm64-v8a`, API 24 and
+a Debug build, supports multiple ABIs, and finds the NDK from `ANDROID_NDK_HOME`
+/ `ANDROID_NDK_ROOT`, `ANDROID_HOME` / `ANDROID_SDK_ROOT`, or common SDK
+locations. It builds native code only; Gradle app builds still use
+`./gradlew`.
 
 `:cmade-execute` (alias `:cmade-run`) runs the built executable from the
 project root and passes any extra arguments to it. Run `:cmade-build` first.

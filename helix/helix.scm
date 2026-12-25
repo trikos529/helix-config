@@ -11,6 +11,7 @@
 (provide hello-steel
          cmade
          cmade-build
+         cmade-build-android
          cmade-execute
          cmade-run
          cmade-link)
