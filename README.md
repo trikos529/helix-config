@@ -18,8 +18,8 @@ helix/                 -> ~/.config/helix
     └── custom.toml    a spare theme (not enabled)
 
 cmade/                 -> ~/.config/cmade
-├── cmade.scm          :cmade <name> <executable|library>
-├── cmade-core.scm     pure-Steel project scaffolding logic
+├── cmade.scm          :cmade, :cmade-build, :cmade-execute / :cmade-run
+├── cmade-core.scm     pure-Steel scaffolding and build/run helpers
 └── README.md          cmade documentation
 
 snippets/              -> ~/.config/snippets
@@ -51,6 +51,7 @@ current user.
 ## Requirements
 
 - Helix with Steel support (`helix-steel-git`), so `.scm` plugins load.
+- `cmake` and a C++ compiler for `:cmade-build` / `:cmade-execute`.
 - `python3` 3.11 or newer (the snippet server uses `tomllib`).
 - `clangd` for C++ completions (optional).
 - `lazygit` for the `C-g` keymap (optional).
@@ -88,10 +89,24 @@ From Helix:
 :cmade <name> <executable|library>
 :cmade <name>
 :cmade
+
+:cmade-build [project-dir]
+:cmade-execute [args...]
+:cmade-run [args...]
 ```
 
-Creates a CMake project with `CMakeLists.txt`, `build/`, `src/`, `dep/` and
-`assets/`. See `cmade/README.md` for details.
+`:cmade` creates a CMake project with `CMakeLists.txt`, `build/`, `src/`,
+`dep/` and `assets/`.
+
+`:cmade-build` finds the nearest `CMakeLists.txt` (from the focused file, then
+Helix's working directory), configures `build/` and runs
+`cmake --build build --parallel`. The output, including compiler errors, is
+shown in Helix's shell popup.
+
+`:cmade-execute` (alias `:cmade-run`) runs the built executable from the
+project root and passes any extra arguments to it. Run `:cmade-build` first.
+
+See `cmade/README.md` for details.
 
 ## Snippets
 

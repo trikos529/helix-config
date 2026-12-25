@@ -13,13 +13,25 @@
 
 (require "helix/editor.scm")
 (require "helix/misc.scm")
+(require (prefix-in helix. "helix/commands.scm"))
 (require (prefix-in helix.static. "helix/static.scm"))
 (require "cmade-core.scm")
 
-(provide cmade)
+(provide cmade
+         cmade-build
+         cmade-execute
+         cmade-run)
 
 (define (cmade-current-dir)
   (helix.static.get-helix-cwd))
+
+(define (cmade-current-file)
+  (define path (helix.static.cx->current-file))
+  (if (string? path) path #f))
+
+(define (cmade-home)
+  (define result (maybe-get-env-var "HOME"))
+  (if (Ok? result) (Ok->value result) ""))
 
 (define (cmade-create! base-dir name type)
   (with-handler
@@ -63,3 +75,69 @@
     [(name) (cmade-ask-type (cmade-current-dir) (trim name))]
     [(name type) (cmade-create! (cmade-current-dir) (trim name) (trim type))]
     [(name type base-dir) (cmade-create! base-dir (trim name) (trim type))]))
+
+;;; ---------------------------------------------------------------------------
+;;; Build / execute
+;;; ---------------------------------------------------------------------------
+
+(define (cmade-resolve-project)
+  ;; Prefer the project containing the focused file, then fall back to Helix's
+  ;; current working directory.
+  (define current-file (cmade-current-file))
+  (or (and current-file (cmade-find-project-root current-file))
+      (cmade-find-project-root (cmade-current-dir))
+      (error! "no CMakeLists.txt found above the current file or Helix's working directory")))
+
+(define (cmade-resolve-build-project args)
+  (if (null? args)
+      (cmade-resolve-project)
+      (if (null? (cdr args))
+          (let* ([arg (trim (car args))]
+                 [expanded (cmade-expand-home arg (cmade-home))]
+                 [absolute (cmade-absolute-path (cmade-current-dir) expanded)])
+            (unless (path-exists? absolute)
+              (error! (string-append "path does not exist: " absolute)))
+            (or (cmade-find-project-root absolute)
+                (error! (string-append "no CMakeLists.txt found for " arg))))
+          (error! "usage: :cmade-build [project-dir]"))))
+
+;;@doc
+;; Configure and build a CMake project. Build output is shown in the shell
+;; popup, including compiler errors when the build fails.
+;;
+;;   :cmade-build                project containing the current file / cwd
+;;   :cmade-build <project-dir>  explicit project directory
+;;
+;; CMake is run with -S <project> -B <project>/build, followed by
+;; `cmake --build <project>/build --parallel`.
+(define (cmade-build . args)
+  (with-handler
+   (lambda (err)
+     (set-error! (string-append "cmade-build: " (to-string err))))
+   (define root (cmade-resolve-build-project args))
+   (define command (cmade-build-command root))
+   (set-status! (string-append "cmade: building " (file-name root) "..."))
+   (helix.run-shell-command command)))
+
+(define (cmade-run-action args)
+  (with-handler
+   (lambda (err)
+     (set-error! (string-append "cmade-execute: " (to-string err))))
+   (define root (cmade-resolve-project))
+   (define command (cmade-execute-command root args))
+   (set-status! (string-append "cmade: running " (file-name root) "..."))
+   (helix.run-shell-command command)))
+
+;;@doc
+;; Run the executable of the current CMake project from its project root.
+;; Extra arguments are passed to the program.
+;;
+;;   :cmade-execute [args...]
+;;
+;; The project must already have been built (for example with :cmade-build).
+(define (cmade-execute . args)
+  (cmade-run-action args))
+
+;; Alias for :cmade-execute.
+(define (cmade-run . args)
+  (cmade-run-action args))

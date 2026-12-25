@@ -9,4 +9,7 @@
   (set-status! "Steel engine is active!"))
 
 (provide hello-steel
-         cmade)
+         cmade
+         cmade-build
+         cmade-execute
+         cmade-run)

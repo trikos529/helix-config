@@ -1,21 +1,27 @@
-# cmade — a CMake project generator for Helix (Steel)
+# cmade — a CMake project generator and runner for Helix (Steel)
 
 A small Helix plugin written in [Steel](https://github.com/mattwparas/steel)
-that scaffolds a CMake C++ project.
+that scaffolds, builds and runs CMake C++ projects.
 
 ## Usage
 
 From Helix:
 
 ```text
-:cmade <name> <executable|library>
-:cmade <name>          " prompts for the type
-:cmade                 " prompts for name and type
+:cmade <name> <executable|library>    " create a project
+:cmade <name>                         " prompts for the type
+:cmade                                " prompts for name and type
+
+:cmade-build [project-dir]            " configure and build
+:cmade-execute [args...]              " run the built executable
+:cmade-run [args...]                  " alias for :cmade-execute
 ```
 
 `<name>` may contain letters, digits, `_`, `-` and `.`. The type accepts
 `executable`/`exe`/`app` and `library`/`lib`/`static`/`shared`
 (case-insensitive).
+
+## Creating a project
 
 By default the project is created in a new folder named `<name>` inside
 Helix's current working directory:
@@ -43,6 +49,64 @@ creates `~/Projects/myapp`.
 
 If the target folder already contains a `CMakeLists.txt`, the command refuses
 to overwrite it.
+
+## Building
+
+```text
+:cmade-build
+:cmade-build ~/Projects/myapp
+:cmade-build src
+```
+
+With no argument, cmade looks for the nearest `CMakeLists.txt` walking up from
+the focused file, then from Helix's working directory. The optional argument
+can be a project directory or any file/directory inside one; it is resolved
+relative to Helix's working directory, and `~` expands to `$HOME`.
+
+The build configures `build/` and compiles with:
+
+```sh
+cmake -S <project> -B <project>/build
+cmake --build <project>/build --parallel
+```
+
+The output is shown in Helix's shell popup when the command finishes. Compiler
+errors are included there too; a failed build ends with a line such as:
+
+```text
+[cmade] build failed (exit 2)
+```
+
+## Executing
+
+```text
+:cmade-execute
+:cmade-execute --verbose input.txt
+:cmade-run
+```
+
+`:cmade-execute` (and its alias `:cmade-run`) runs the project's executable
+from the project root, so paths like `assets/...` resolve the same way they do
+when you run the program from a terminal. Extra arguments are passed through
+to the program.
+
+The executable is chosen by reading `CMakeLists.txt`: cmade prefers an
+`add_executable()` target matching the `project()` name, otherwise it uses the
+first `add_executable()` target. It looks for the binary under `build/`
+(including the usual multi-config subdirectories such as `build/Debug/` and
+`build/Release/`), with a recursive search of `build/` as a fallback. Library
+projects can be built, but have no executable to run.
+
+Run `:cmade-build` first; if the binary is missing, `:cmade-execute` reports
+that instead of running a stale or partial build. Program output is shown in
+the shell popup, and a non-zero exit is reported at the end, for example:
+
+```text
+[cmade] program exited with status 3
+```
+
+Output is captured and stdin is `/dev/null`, so fully interactive terminal
+programs are not supported by these commands; run those from a terminal.
 
 ## Example generated CMakeLists.txt (executable)
 
@@ -77,18 +141,18 @@ The plugin lives here and is linked into the Helix config:
 
 ```scheme
 (require "cmade.scm")
-(provide cmade)
+(provide cmade cmade-build cmade-execute cmade-run)
 ```
 
 Restart Helix (or run `:config-reload`) after changing the plugin.
 
 ## Files
 
-- `cmade.scm` — Helix command/prompt UI. Depends on the Helix Steel APIs.
-- `cmade-core.scm` — pure Steel scaffolding logic. It can be tested outside
-  Helix with the `steel` CLI:
+- `cmade.scm` — Helix commands/prompts. Depends on the Helix Steel APIs.
+- `cmade-core.scm` — pure Steel project scaffolding plus the CMakeLists.txt
+  reader and build/execute command builders. It can be tested outside Helix
+  with the `steel` CLI:
 
   ```sh
   steel ~/.config/cmade/cmade-core.scm
   ```
-
